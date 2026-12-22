@@ -12,6 +12,8 @@
   const victoryOverlay = document.getElementById("victoryOverlay");
   const ccwBtn = document.getElementById("ccwBtn");
   const cwBtn = document.getElementById("cwBtn");
+  const alignUpBtn = document.getElementById("alignUpBtn");
+  const alignDownBtn = document.getElementById("alignDownBtn");
 
   const W = canvas.width;
   const H = canvas.height;
@@ -28,12 +30,12 @@
       ],
       obstacles: [],
       pumps: [
-        { id: 1, x1: 230, y1: 466, x2: 560, y2: 254, radius: 24 }
+        { id: 1, x1: 230, y1: 466, x2: 560, y2: 254, radius: 24, angleOffset: 0.24, targetOffset: 0 }
       ],
       cisterns: [
         { x: 690, y: 190, w: 96, h: 80, maxWater: 10, label: "A" }
       ],
-      hint: "Hold D / → / Space (or Click the Pump) to rotate clockwise & lift water!"
+      hint: "1) Press Q / E (or Align buttons) to match the dashed target  2) Hold D / → / Space to lift water!"
     },
     {
       spring: { x: 82, y: 426 },
@@ -144,7 +146,9 @@
 
   const keys = new Set();
   const pointer = { down: false, button: 0, x: 0, y: 0 };
-  const uiButtons = { cw: false, ccw: false };
+  const uiButtons = { cw: false, ccw: false, alignUp: false, alignDown: false };
+  let feedbackTimer = 0;
+  let feedbackMessage = "";
 
   function initEnvironment() {
     embers = [];
@@ -176,7 +180,16 @@
     springPos = { ...lvl.spring };
     ledges = lvl.ledges.map((l) => ({ ...l }));
     obstacles = lvl.obstacles.map((o) => ({ ...o }));
-    pumps = lvl.pumps.map((p) => ({ ...p, phase: 0, speed: 0, dir: 0 }));
+    pumps = lvl.pumps.map((p) => ({
+      ...p,
+      baseX2: p.x2,
+      baseY2: p.y2,
+      angleOffset: p.angleOffset || 0,
+      targetOffset: p.targetOffset || 0,
+      phase: 0,
+      speed: 0,
+      dir: 0
+    }));
     cisterns = lvl.cisterns.map((c) => ({ ...c, water: 0 }));
 
     parcels = [];
