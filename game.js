@@ -21,24 +21,19 @@
   // 5 distinct levels fitting cleanly inside 1100x640
   const levels = [
     {
-      spring: { x: 82, y: 426 },
+      spring: { x: 92, y: 405 },
       ledges: [
-        { x: 35, y: 502, w: 205, h: 76 },
-        { x: 375, y: 362, w: 225, h: 48 },
-        { x: 745, y: 228, w: 305, h: 44 }
+        { x: 45, y: 478, w: 220, h: 96 },
+        { x: 535, y: 270, w: 420, h: 46 }
       ],
-      obstacles: [
-        { x: 282, y: 470, w: 46, h: 105 },
-        { x: 655, y: 335, w: 44, h: 240 }
-      ],
+      obstacles: [],
       pumps: [
-        { id: 1, x1: 205, y1: 490, x2: 405, y2: 336, radius: 22 },
-        { id: 2, x1: 565, y1: 350, x2: 765, y2: 196, radius: 22 }
+        { id: 1, x1: 230, y1: 466, x2: 560, y2: 254, radius: 24 }
       ],
       cisterns: [
-        { x: 790, y: 148, w: 86, h: 80, maxWater: 12, label: "A" },
-        { x: 925, y: 148, w: 86, h: 80, maxWater: 12, label: "B" }
-      ]
+        { x: 690, y: 190, w: 96, h: 80, maxWater: 10, label: "A" }
+      ],
+      hint: "Hold D / → / Space (or Click the Pump) to rotate clockwise & lift water!"
     },
     {
       spring: { x: 82, y: 426 },
@@ -708,6 +703,24 @@
     drawParcels();
     drawLava();
     drawParticles();
+
+    const lvl = levels[currentLevelIdx];
+    if (lvl.hint && !won) {
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 10, 9, 0.78)";
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 280, 18, 560, 34, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "600 14px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(lvl.hint, W / 2, 40);
+      ctx.restore();
+    }
   }
 
   let lastTime = performance.now();
