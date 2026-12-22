@@ -19,6 +19,10 @@
 
       <div class="hud-stats">
         <div class="stat-card">
+          <span class="stat-label">Level</span>
+          <span class="stat-value" id="levelDisplay">1 / 5</span>
+        </div>
+        <div class="stat-card">
           <span class="stat-label">Cisterns</span>
           <span class="stat-value" id="cisternTotal">0%</span>
         </div>
@@ -47,8 +51,12 @@
     </main>
 
     <footer class="controls-bar">
-      <span><strong>Controls:</strong> Hold <strong>Left Mouse</strong> on a screw-pump (or hold <strong>Space</strong> / <strong>W</strong> / <strong>↑</strong>) to crank the Archimedes screws.</span>
-      <span id="statusText" class="status-pill">Crank the screws to lift water parcels!</span>
+      <div class="rotation-controls">
+        <button id="ccwBtn" class="btn-rotate" type="button">⟲ Anticlockwise (A / ←)</button>
+        <button id="cwBtn" class="btn-rotate cw" type="button">⟳ Clockwise (D / → / Space)</button>
+      </div>
+      <span class="controls-hint">Hold buttons, keys, or Left/Right-click a pump</span>
+      <span id="statusText" class="status-pill">Rotate Clockwise to lift water!</span>
     </footer>
   </div>
 

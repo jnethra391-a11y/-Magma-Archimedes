@@ -2,6 +2,7 @@
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
 
+  const levelDisplayEl = document.getElementById("levelDisplay");
   const cisternTotalEl = document.getElementById("cisternTotal");
   const deliveredCountEl = document.getElementById("deliveredCount");
   const evaporatedCountEl = document.getElementById("evaporatedCount");
@@ -9,54 +10,133 @@
   const resetBtn = document.getElementById("resetBtn");
   const playAgainBtn = document.getElementById("playAgainBtn");
   const victoryOverlay = document.getElementById("victoryOverlay");
+  const ccwBtn = document.getElementById("ccwBtn");
+  const cwBtn = document.getElementById("cwBtn");
 
   const W = canvas.width;
   const H = canvas.height;
   const MAGMA_Y = 574;
   const GRAVITY = 520;
 
-  // Basalt rock terraces: { x, y, w, h }
-  const ledges = [
-    { x: 35, y: 502, w: 205, h: 76 },   // Lower spring basin
-    { x: 375, y: 362, w: 225, h: 48 },  // Mid terrace
-    { x: 745, y: 228, w: 305, h: 44 }   // Upper cistern terrace
-  ];
-
-  // Distinct volcanic rock obstacles (non-blocking to the main pump path, clearly marked)
-  const obstacles = [
-    { x: 282, y: 470, w: 46, h: 105, type: "spire" },   // Basalt spire between basin & mid terrace
-    { x: 655, y: 335, w: 44, h: 240, type: "spire" }    // Basalt spire between mid & upper terrace
-  ];
-
-  // Archimedes screw-pumps
-  const pumps = [
+  // 5 distinct levels fitting cleanly inside 1100x640
+  const levels = [
     {
-      id: 1,
-      x1: 205, y1: 490,
-      x2: 405, y2: 336,
-      radius: 22,
-      phase: 0,
-      speed: 0,
-      cranking: false
+      spring: { x: 82, y: 426 },
+      ledges: [
+        { x: 35, y: 502, w: 205, h: 76 },
+        { x: 375, y: 362, w: 225, h: 48 },
+        { x: 745, y: 228, w: 305, h: 44 }
+      ],
+      obstacles: [
+        { x: 282, y: 470, w: 46, h: 105 },
+        { x: 655, y: 335, w: 44, h: 240 }
+      ],
+      pumps: [
+        { id: 1, x1: 205, y1: 490, x2: 405, y2: 336, radius: 22 },
+        { id: 2, x1: 565, y1: 350, x2: 765, y2: 196, radius: 22 }
+      ],
+      cisterns: [
+        { x: 790, y: 148, w: 86, h: 80, maxWater: 12, label: "A" },
+        { x: 925, y: 148, w: 86, h: 80, maxWater: 12, label: "B" }
+      ]
     },
     {
-      id: 2,
-      x1: 565, y1: 350,
-      x2: 765, y2: 196,
-      radius: 22,
-      phase: 0,
-      speed: 0,
-      cranking: false
+      spring: { x: 82, y: 426 },
+      ledges: [
+        { x: 35, y: 502, w: 195, h: 76 },
+        { x: 330, y: 390, w: 190, h: 46 },
+        { x: 590, y: 285, w: 195, h: 44 },
+        { x: 830, y: 195, w: 230, h: 42 }
+      ],
+      obstacles: [
+        { x: 260, y: 475, w: 42, h: 100 },
+        { x: 540, y: 365, w: 36, h: 210 }
+      ],
+      pumps: [
+        { id: 1, x1: 195, y1: 490, x2: 360, y2: 365, radius: 21 },
+        { id: 2, x1: 490, y1: 378, x2: 620, y2: 260, radius: 21 },
+        { id: 3, x1: 755, y1: 274, x2: 865, y2: 172, radius: 21 }
+      ],
+      cisterns: [
+        { x: 885, y: 115, w: 96, h: 80, maxWater: 18, label: "A" }
+      ]
+    },
+    {
+      spring: { x: 82, y: 426 },
+      ledges: [
+        { x: 35, y: 502, w: 205, h: 76 },
+        { x: 370, y: 372, w: 230, h: 48 },
+        { x: 735, y: 238, w: 320, h: 44 }
+      ],
+      obstacles: [
+        { x: 275, y: 455, w: 48, h: 120 },
+        { x: 640, y: 320, w: 48, h: 255 },
+        { x: 885, y: 125, w: 26, h: 42 }
+      ],
+      pumps: [
+        { id: 1, x1: 205, y1: 490, x2: 400, y2: 346, radius: 22 },
+        { id: 2, x1: 565, y1: 360, x2: 760, y2: 212, radius: 22 }
+      ],
+      cisterns: [
+        { x: 775, y: 158, w: 84, h: 80, maxWater: 14, label: "A" },
+        { x: 935, y: 158, w: 84, h: 80, maxWater: 14, label: "B" }
+      ]
+    },
+    {
+      spring: { x: 82, y: 426 },
+      ledges: [
+        { x: 35, y: 502, w: 185, h: 76 },
+        { x: 315, y: 405, w: 185, h: 44 },
+        { x: 565, y: 300, w: 185, h: 44 },
+        { x: 815, y: 200, w: 245, h: 44 }
+      ],
+      obstacles: [
+        { x: 245, y: 472, w: 42, h: 102 },
+        { x: 515, y: 375, w: 36, h: 200 },
+        { x: 765, y: 270, w: 36, h: 305 }
+      ],
+      pumps: [
+        { id: 1, x1: 188, y1: 490, x2: 345, y2: 382, radius: 21 },
+        { id: 2, x1: 470, y1: 392, x2: 595, y2: 276, radius: 21 },
+        { id: 3, x1: 720, y1: 288, x2: 845, y2: 176, radius: 21 }
+      ],
+      cisterns: [
+        { x: 855, y: 120, w: 82, h: 80, maxWater: 14, label: "A" },
+        { x: 960, y: 120, w: 82, h: 80, maxWater: 14, label: "B" }
+      ]
+    },
+    {
+      spring: { x: 82, y: 426 },
+      ledges: [
+        { x: 35, y: 502, w: 185, h: 76 },
+        { x: 310, y: 395, w: 195, h: 44 },
+        { x: 575, y: 285, w: 195, h: 44 },
+        { x: 820, y: 185, w: 245, h: 44 }
+      ],
+      obstacles: [
+        { x: 240, y: 465, w: 44, h: 110 },
+        { x: 520, y: 355, w: 40, h: 220 },
+        { x: 775, y: 255, w: 36, h: 320 }
+      ],
+      pumps: [
+        { id: 1, x1: 188, y1: 490, x2: 340, y2: 372, radius: 21 },
+        { id: 2, x1: 475, y1: 382, x2: 605, y2: 262, radius: 21 },
+        { id: 3, x1: 740, y1: 274, x2: 850, y2: 162, radius: 21 }
+      ],
+      cisterns: [
+        { x: 855, y: 105, w: 82, h: 80, maxWater: 16, label: "A" },
+        { x: 960, y: 105, w: 82, h: 80, maxWater: 16, label: "B" }
+      ]
     }
   ];
 
-  // Target cisterns on the upper terrace (all fit cleanly inside 1100x640)
-  const createCisterns = () => [
-    { x: 790, y: 148, w: 86, h: 80, water: 0, maxWater: 15, label: "A" },
-    { x: 925, y: 148, w: 86, h: 80, water: 0, maxWater: 15, label: "B" }
-  ];
+  let currentLevelIdx = 0;
+  let ledges = [];
+  let obstacles = [];
+  let pumps = [];
+  let cisterns = [];
+  let springPos = { x: 82, y: 426 };
 
-  let cisterns = createCisterns();
   let parcels = [];
   let particles = [];
   let embers = [];
@@ -68,7 +148,8 @@
   let won = false;
 
   const keys = new Set();
-  const pointer = { down: false, x: 0, y: 0 };
+  const pointer = { down: false, button: 0, x: 0, y: 0 };
+  const uiButtons = { cw: false, ccw: false };
 
   function initEnvironment() {
     embers = [];
@@ -94,8 +175,15 @@
     }
   }
 
-  function resetGame() {
-    cisterns = createCisterns();
+  function loadLevel(idx) {
+    currentLevelIdx = idx % levels.length;
+    const lvl = levels[currentLevelIdx];
+    springPos = { ...lvl.spring };
+    ledges = lvl.ledges.map((l) => ({ ...l }));
+    obstacles = lvl.obstacles.map((o) => ({ ...o }));
+    pumps = lvl.pumps.map((p) => ({ ...p, phase: 0, speed: 0, dir: 0 }));
+    cisterns = lvl.cisterns.map((c) => ({ ...c, water: 0 }));
+
     parcels = [];
     particles = [];
     deliveredCount = 0;
@@ -103,6 +191,7 @@
     spawnTimer = 0;
     won = false;
     victoryOverlay.classList.add("hidden");
+    playAgainBtn.textContent = currentLevelIdx < levels.length - 1 ? "Next Level" : "Play Again (Level 1)";
     initEnvironment();
     updateHUD();
   }
@@ -110,8 +199,8 @@
   function spawnParcel() {
     if (parcels.length >= 55) return;
     parcels.push({
-      x: 82 + (Math.random() - 0.5) * 6,
-      y: 426,
+      x: springPos.x + (Math.random() - 0.5) * 6,
+      y: springPos.y,
       vx: 40 + Math.random() * 16,
       vy: 10,
       r: 7.5,
@@ -149,25 +238,39 @@
   }
 
   function updateInput() {
-    const globalCrank = keys.has("Space") || keys.has("KeyW") || keys.has("ArrowUp");
-    let anyCranking = false;
+    const keyCW = keys.has("KeyD") || keys.has("ArrowRight") || keys.has("Space") || keys.has("KeyW") || keys.has("ArrowUp");
+    const keyCCW = keys.has("KeyA") || keys.has("ArrowLeft") || keys.has("KeyS") || keys.has("ArrowDown");
 
+    const globalCW = keyCW || uiButtons.cw;
+    const globalCCW = keyCCW || uiButtons.ccw;
+
+    cwBtn.classList.toggle("active", globalCW);
+    ccwBtn.classList.toggle("active", globalCCW);
+
+    let activeDir = 0;
     for (const pump of pumps) {
-      let active = globalCrank;
+      let dir = 0;
+      if (globalCW && !globalCCW) dir = 1;
+      else if (globalCCW && !globalCW) dir = -1;
+
       if (pointer.down) {
         const d = distToSegment(pointer.x, pointer.y, pump.x1, pump.y1, pump.x2, pump.y2);
-        if (d <= 58) active = true;
+        if (d <= 60) {
+          dir = pointer.button === 2 ? -1 : 1;
+        }
       }
-      pump.cranking = active;
-      if (active) anyCranking = true;
+      pump.dir = dir;
+      if (dir !== 0) activeDir = dir;
     }
 
     if (won) {
       statusTextEl.textContent = "All cisterns filled!";
-    } else if (anyCranking) {
-      statusTextEl.textContent = "Cranking Archimedes screws...";
+    } else if (activeDir === 1) {
+      statusTextEl.textContent = "Rotating Clockwise (lifting water)";
+    } else if (activeDir === -1) {
+      statusTextEl.textContent = "Rotating Anticlockwise (reversing)";
     } else {
-      statusTextEl.textContent = "Hold Space / W / ↑ or click a screw-pump";
+      statusTextEl.textContent = "Rotate Clockwise to lift water!";
     }
   }
 
@@ -175,9 +278,10 @@
     time += dt;
     updateInput();
 
+    // Smooth, responsive angular velocity
     for (const pump of pumps) {
-      const targetSpeed = pump.cranking ? 7.5 : 0;
-      pump.speed += (targetSpeed - pump.speed) * Math.min(1, dt * 10);
+      const targetSpeed = pump.dir * 8.2;
+      pump.speed += (targetSpeed - pump.speed) * Math.min(1, dt * 14);
       pump.phase += pump.speed * dt;
     }
 
@@ -212,10 +316,10 @@
 
       if (parcel.inPump) {
         const pump = parcel.inPump;
-        if (pump.speed > 0.4) {
-          parcel.pumpT += (pump.speed * 0.085) * dt;
+        if (Math.abs(pump.speed) > 0.35) {
+          parcel.pumpT += (pump.speed * 0.088) * dt;
         }
-        const t = Math.min(1, parcel.pumpT);
+        const t = Math.max(0, Math.min(1, parcel.pumpT));
         const dx = pump.x2 - pump.x1;
         const dy = pump.y2 - pump.y1;
         const len = Math.hypot(dx, dy);
@@ -228,9 +332,13 @@
 
         if (parcel.pumpT >= 1) {
           parcel.inPump = null;
-          parcel.vx = 92;
-          parcel.vy = -45;
-          spawnParticles(parcel.x, parcel.y, "#7dd3fc", 4, 0.5);
+          parcel.vx = 105;
+          parcel.vy = -55;
+          spawnParticles(parcel.x, parcel.y, "#7dd3fc", 6, 0.65);
+        } else if (parcel.pumpT <= 0) {
+          parcel.inPump = null;
+          parcel.vx = -40;
+          parcel.vy = 20;
         }
         continue;
       }
@@ -239,7 +347,7 @@
       parcel.x += parcel.vx * dt;
       parcel.y += parcel.vy * dt;
 
-      // Ledge collisions
+      // Ledge top & side collision
       for (const ledge of ledges) {
         if (
           parcel.x + parcel.r > ledge.x &&
@@ -249,13 +357,12 @@
           parcel.vy >= 0
         ) {
           parcel.y = ledge.y - parcel.r;
-          parcel.vy = -parcel.vy * 0.22;
+          parcel.vy = -parcel.vy * 0.2;
           parcel.vx *= 0.96;
-          if (parcel.vx < 34) parcel.vx += 46 * dt;
+          if (parcel.vx < 44) parcel.vx += 52 * dt;
         }
       }
 
-      // Obstacle collisions
       for (const obs of obstacles) {
         if (
           parcel.x + parcel.r > obs.x &&
@@ -263,50 +370,50 @@
           parcel.y + parcel.r > obs.y &&
           parcel.y - parcel.r < obs.y + obs.h
         ) {
-          parcel.vx = -parcel.vx * 0.5;
-          parcel.x += parcel.vx > 0 ? 4 : -4;
+          parcel.vx = -parcel.vx * 0.55;
+          parcel.x += parcel.vx > 0 ? 5 : -5;
         }
       }
 
-      // Pump intake capture
+      // Pump intake capture with visual ripple
       for (const pump of pumps) {
-        if (pump.speed > 0.5) {
+        if (pump.speed > 0.4) {
           const d = Math.hypot(parcel.x - pump.x1, parcel.y - pump.y1);
-          if (d < 30) {
+          if (d < 34) {
             parcel.inPump = pump;
-            parcel.pumpT = 0.04;
+            parcel.pumpT = 0.05;
+            spawnParticles(pump.x1, pump.y1, "#bae6fd", 3, 0.4);
             break;
           }
         }
       }
       if (parcel.inPump) continue;
 
-      // Cistern collection
+      // Cistern collection & overflow routing to next cistern
       let collected = false;
       for (const c of cisterns) {
         if (
-          parcel.x > c.x + 6 &&
-          parcel.x < c.x + c.w - 6 &&
+          parcel.x > c.x + 4 &&
+          parcel.x < c.x + c.w - 4 &&
           parcel.y + parcel.r >= c.y &&
           parcel.y - parcel.r <= c.y + c.h
         ) {
           if (c.water < c.maxWater) {
             c.water += 1;
             deliveredCount += 1;
-            spawnParticles(parcel.x, c.y + 10, "#38bdf8", 7, 0.8);
+            spawnParticles(parcel.x, c.y + 8, "#38bdf8", 8, 0.85);
             parcels.splice(i, 1);
             collected = true;
             break;
           } else {
             parcel.y = c.y - parcel.r;
-            parcel.vy = -95;
-            parcel.vx = 115;
+            parcel.vy = -65;
+            parcel.vx = 120;
           }
         }
       }
       if (collected) continue;
 
-      // Lava evaporation
       if (parcel.y + parcel.r >= MAGMA_Y) {
         evaporatedCount += 1;
         spawnParticles(parcel.x, MAGMA_Y - 4, "#e2e8f0", 9, 1.1);
@@ -328,6 +435,7 @@
   }
 
   function updateHUD() {
+    levelDisplayEl.textContent = `${currentLevelIdx + 1} / ${levels.length}`;
     const totalWater = cisterns.reduce((sum, c) => sum + c.water, 0);
     const totalCap = cisterns.reduce((sum, c) => sum + c.maxWater, 0);
     const pct = Math.round((totalWater / totalCap) * 100);
@@ -337,7 +445,6 @@
   }
 
   function drawLavaTubeBackground() {
-    // Deep volcanic cavern gradient
     const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
     bgGrad.addColorStop(0, "#0b0707");
     bgGrad.addColorStop(0.55, "#1f0f0b");
@@ -345,14 +452,12 @@
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Ambient lava underglow
     const glow = ctx.createRadialGradient(W * 0.5, MAGMA_Y, 40, W * 0.5, MAGMA_Y, 520);
     glow.addColorStop(0, "rgba(255, 94, 26, 0.28)");
     glow.addColorStop(1, "rgba(255, 94, 26, 0)");
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
 
-    // Distant lava-tube arch & stalactites
     ctx.fillStyle = "#140b0a";
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -370,7 +475,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Glowing magma fissures in background rock
     ctx.strokeStyle = `rgba(255, 95, 20, ${0.28 + Math.sin(time * 2.2) * 0.1})`;
     ctx.lineWidth = 2;
     const cracks = [
@@ -386,7 +490,6 @@
       ctx.stroke();
     }
 
-    // Floating embers
     for (const e of embers) {
       ctx.fillStyle = `rgba(255, 140, 45, ${e.alpha})`;
       ctx.beginPath();
@@ -412,7 +515,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Molten surface crust highlight
     ctx.strokeStyle = "rgba(254, 240, 138, 0.75)";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -423,7 +525,6 @@
     }
     ctx.stroke();
 
-    // Animated lava bubbles
     for (const b of lavaBubbles) {
       const pulse = (Math.sin(time * b.speed + b.phase) + 1) * 0.5;
       ctx.fillStyle = `rgba(253, 224, 71, ${0.25 + pulse * 0.55})`;
@@ -435,14 +536,12 @@
 
   function drawBasaltLedgesAndChannels() {
     for (const l of ledges) {
-      // Basalt rock body
       const grad = ctx.createLinearGradient(0, l.y, 0, l.y + l.h);
       grad.addColorStop(0, "#463834");
       grad.addColorStop(1, "#211816");
       ctx.fillStyle = grad;
       ctx.fillRect(l.x, l.y, l.w, l.h);
 
-      // Glowing rock vein inside each terrace
       ctx.strokeStyle = `rgba(255, 94, 26, ${0.35 + Math.sin(time * 2.5 + l.x) * 0.12})`;
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -451,7 +550,6 @@
       ctx.lineTo(l.x + l.w - 22, l.y + l.h * 0.45);
       ctx.stroke();
 
-      // Water channel rim along top of terrace
       ctx.fillStyle = "#0ea5e9";
       ctx.fillRect(l.x + 4, l.y - 3, l.w - 8, 4);
 
@@ -460,7 +558,6 @@
       ctx.strokeRect(l.x, l.y, l.w, l.h);
     }
 
-    // Spring pipe (iron/copper) on lower-left
     ctx.fillStyle = "#475569";
     ctx.fillRect(16, 404, 66, 22);
     ctx.fillStyle = "#64748b";
@@ -483,7 +580,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Glowing magma core line
       ctx.strokeStyle = "#fb923c";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -529,13 +625,14 @@
       const dy = pump.y2 - pump.y1;
       const len = Math.hypot(dx, dy);
       const angle = Math.atan2(dy, dx);
+      const active = Math.abs(pump.speed) > 0.35;
 
       ctx.save();
       ctx.translate(pump.x1, pump.y1);
       ctx.rotate(angle);
 
-      ctx.fillStyle = pump.cranking ? "rgba(56, 189, 248, 0.16)" : "rgba(148, 163, 184, 0.12)";
-      ctx.strokeStyle = pump.cranking ? "#fbbf24" : "#cbd5e1";
+      ctx.fillStyle = active ? "rgba(56, 189, 248, 0.16)" : "rgba(148, 163, 184, 0.12)";
+      ctx.strokeStyle = pump.dir === 1 ? "#38bdf8" : pump.dir === -1 ? "#ff5e1a" : "#cbd5e1";
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.roundRect(0, -pump.radius, len, pump.radius * 2, 8);
@@ -568,7 +665,7 @@
       ctx.lineTo(crankX, crankY);
       ctx.stroke();
 
-      ctx.fillStyle = pump.cranking ? "#fde047" : "#f59e0b";
+      ctx.fillStyle = active ? "#fde047" : "#f59e0b";
       ctx.beginPath();
       ctx.arc(crankX, crankY, 6, 0, Math.PI * 2);
       ctx.fill();
@@ -623,7 +720,7 @@
   }
 
   window.addEventListener("keydown", (e) => {
-    if (["Space", "ArrowUp", "KeyW"].includes(e.code)) {
+    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD"].includes(e.code)) {
       e.preventDefault();
       keys.add(e.code);
     }
@@ -639,8 +736,11 @@
     pointer.y = ((clientY - rect.top) / rect.height) * H;
   }
 
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
   canvas.addEventListener("mousedown", (e) => {
     pointer.down = true;
+    pointer.button = e.button;
     updatePointerPos(e.clientX, e.clientY);
   });
 
@@ -655,6 +755,7 @@
   canvas.addEventListener("touchstart", (e) => {
     e.preventDefault();
     pointer.down = true;
+    pointer.button = 0;
     if (e.touches[0]) updatePointerPos(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: false });
 
@@ -662,10 +763,28 @@
     pointer.down = false;
   });
 
-  resetBtn.addEventListener("click", resetGame);
-  playAgainBtn.addEventListener("click", resetGame);
+  // Visible rotation button handlers
+  const bindHoldButton = (btn, key) => {
+    const start = (e) => {
+      e.preventDefault();
+      uiButtons[key] = true;
+    };
+    const end = () => {
+      uiButtons[key] = false;
+    };
+    btn.addEventListener("mousedown", start);
+    btn.addEventListener("touchstart", start, { passive: false });
+    btn.addEventListener("mouseup", end);
+    btn.addEventListener("mouseleave", end);
+    btn.addEventListener("touchend", end);
+  };
 
-  initEnvironment();
-  updateHUD();
+  bindHoldButton(cwBtn, "cw");
+  bindHoldButton(ccwBtn, "ccw");
+
+  resetBtn.addEventListener("click", () => loadLevel(currentLevelIdx));
+  playAgainBtn.addEventListener("click", () => loadLevel(currentLevelIdx + 1));
+
+  loadLevel(0);
   requestAnimationFrame(loop);
 })();

@@ -200,3 +200,44 @@ body {
   font-size: 0.78rem;
   font-weight: 600;
 }
+
+.rotation-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-rotate {
+  cursor: pointer;
+  background: #2b1d1a;
+  color: var(--text-main);
+  border: 1px solid var(--border-ember);
+  border-radius: 8px;
+  padding: 7px 13px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  user-select: none;
+  transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.btn-rotate:hover {
+  border-color: var(--accent-gold);
+}
+
+.btn-rotate.active,
+.btn-rotate:active {
+  background: var(--accent-magma);
+  color: #fff;
+  transform: scale(0.97);
+}
+
+.btn-rotate.cw.active,
+.btn-rotate.cw:active {
+  background: #0284c7;
+  border-color: var(--accent-water);
+}
+
+.controls-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
