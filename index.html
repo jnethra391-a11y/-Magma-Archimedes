@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magma Archimedes</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <header class="hud-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌋</span>
+        <div>
+          <h1>Magma Archimedes</h1>
+          <p class="subtitle">Lift water parcels past the magma into the cisterns</p>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-card">
+          <span class="stat-label">Cisterns</span>
+          <span class="stat-value" id="cisternTotal">0%</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Delivered</span>
+          <span class="stat-value" id="deliveredCount">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Evaporated</span>
+          <span class="stat-value warn" id="evaporatedCount">0</span>
+        </div>
+        <button id="resetBtn" class="btn-reset" type="button">Reset</button>
+      </div>
+    </header>
+
+    <main class="canvas-stage">
+      <canvas id="gameCanvas" width="1100" height="640"></canvas>
+
+      <div id="victoryOverlay" class="overlay hidden" role="dialog" aria-live="polite">
+        <div class="overlay-card">
+          <h2>Cisterns Filled!</h2>
+          <p>You cooled the volcanic chamber and secured the water supply.</p>
+          <button id="playAgainBtn" class="btn-primary" type="button">Play Again</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="controls-bar">
+      <span><strong>Controls:</strong> Hold <strong>Left Mouse</strong> on a screw-pump (or hold <strong>Space</strong> / <strong>W</strong> / <strong>↑</strong>) to crank the Archimedes screws.</span>
+      <span id="statusText" class="status-pill">Crank the screws to lift water parcels!</span>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
