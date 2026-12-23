@@ -551,6 +551,13 @@
         nextLevelInstructionsEl.textContent = "Level 2 Instructions: Use 3 screw-pumps across multiple basalt terraces to lift water around the volcanic spires into the top cistern.";
         nextLevelInstructionsEl.classList.remove("hidden");
         playAgainBtn.textContent = "Continue";
+      } else if (currentLevelIdx === 1) {
+        localStorage.setItem("magmaArchimedes_level2Completed", "true");
+        victoryTitleEl.textContent = "Level 2 Completed! Amazing Work! 🌋";
+        victoryMessageEl.textContent = "You timed the cycling basalt vents and filled the top cistern!";
+        nextLevelInstructionsEl.textContent = "Level 3 Instructions: Lift water past taller volcanic spires and fill both upper cisterns (Target A & Target B) while avoiding the upper rock barrier.";
+        nextLevelInstructionsEl.classList.remove("hidden");
+        playAgainBtn.textContent = "Continue";
       } else {
         victoryTitleEl.textContent = `Level ${currentLevelIdx + 1} Completed! 🎉`;
         victoryMessageEl.textContent = "You cooled the volcanic chamber and secured the water supply.";
