@@ -575,6 +575,17 @@
         nextLevelInstructionsEl.textContent = "Level 3 Instructions: Lift water past taller volcanic spires and fill both upper cisterns (Target A & Target B) while avoiding the upper rock barrier.";
         nextLevelInstructionsEl.classList.remove("hidden");
         playAgainBtn.textContent = "Continue";
+      } else if (currentLevelIdx === 2) {
+        localStorage.setItem("magmaArchimedes_level3Completed", "true");
+        for (const c of cisterns) {
+          spawnParticles(c.x + c.w / 2, c.y, "#fbbf24", 18, 1.4);
+          spawnParticles(c.x + c.w / 2, c.y, "#38bdf8", 14, 1.2);
+        }
+        victoryTitleEl.textContent = "Level 3 Completed! Excellent Navigation!";
+        victoryMessageEl.textContent = "You navigated through the volcanic fog and filled both upper cisterns!";
+        nextLevelInstructionsEl.textContent = "Level 4 Challenge: Master 3 chained screw-pumps across 4 basalt terraces and navigate past taller volcanic spires to fill both top cisterns.";
+        nextLevelInstructionsEl.classList.remove("hidden");
+        playAgainBtn.textContent = "Continue";
       } else {
         victoryTitleEl.textContent = `Level ${currentLevelIdx + 1} Completed! 🎉`;
         victoryMessageEl.textContent = "You cooled the volcanic chamber and secured the water supply.";
