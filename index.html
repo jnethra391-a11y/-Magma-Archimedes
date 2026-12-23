@@ -41,6 +41,22 @@
     <main class="canvas-stage">
       <canvas id="gameCanvas" width="1100" height="640"></canvas>
 
+      <div id="startOverlay" class="overlay" role="dialog" aria-live="polite">
+        <div class="overlay-card start-card">
+          <h2>Welcome to Magma Archimedes</h2>
+          <p class="start-intro">
+            Lift water parcels from the lower spring past the molten lava into the upper cisterns.
+          </p>
+          <ul class="instruction-list">
+            <li><strong>1. Align the Pump:</strong> Use <strong>Q / E</strong> (or <strong>Align Up / Down</strong>) to match the dashed target guide.</li>
+            <li><strong>2. Lift Water:</strong> Hold <strong>D / → / Space</strong> (or <strong>Left-Click</strong> a pump) to rotate clockwise.</li>
+            <li><strong>3. Reverse if Needed:</strong> Hold <strong>A / ←</strong> (or <strong>Right-Click</strong>) to rotate anticlockwise.</li>
+            <li><strong>4. Fill Cisterns:</strong> Deliver the required water parcels before they fall into the lava!</li>
+          </ul>
+          <button id="startGameBtn" class="btn-primary" type="button">Start Level 1</button>
+        </div>
+      </div>
+
       <div id="victoryOverlay" class="overlay hidden" role="dialog" aria-live="polite">
         <div class="overlay-card">
           <h2>Cisterns Filled!</h2>
@@ -60,6 +76,23 @@
       <span class="controls-hint">Hold buttons, keys, or Left/Right-click a pump</span>
       <span id="statusText" class="status-pill">Rotate Clockwise to lift water!</span>
     </footer>
+
+    <section class="hint-box" aria-label="Level Hints">
+      <div class="hint-header">
+        <h3>💡 Level Hints</h3>
+        <div class="hint-timer-wrap">
+          <span class="hint-timer-label">Hint Timer:</span>
+          <span id="hintTimer" class="hint-timer">05:00</span>
+        </div>
+      </div>
+      <ol id="hintList" class="hint-list">
+        <li>Align the screw-pump with the dashed green target line using <strong>Q</strong> or <strong>E</strong> before pumping.</li>
+        <li>Hold <strong>D</strong>, <strong>→</strong>, or <strong>Space</strong> to rotate clockwise and lift water upward.</li>
+        <li>If water moves backward, switch from anticlockwise (<strong>A / ←</strong>) to clockwise.</li>
+        <li>Keep water parcels away from the molten lava at the bottom so they don't evaporate.</li>
+        <li>Watch the cistern counter—once full, the level completes automatically!</li>
+      </ol>
+    </section>
   </div>
 
   <script src="game.js"></script>

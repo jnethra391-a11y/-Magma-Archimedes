@@ -9,7 +9,10 @@
   const statusTextEl = document.getElementById("statusText");
   const resetBtn = document.getElementById("resetBtn");
   const playAgainBtn = document.getElementById("playAgainBtn");
+  const startOverlay = document.getElementById("startOverlay");
+  const startGameBtn = document.getElementById("startGameBtn");
   const victoryOverlay = document.getElementById("victoryOverlay");
+  const hintTimerEl = document.getElementById("hintTimer");
   const ccwBtn = document.getElementById("ccwBtn");
   const cwBtn = document.getElementById("cwBtn");
   const alignUpBtn = document.getElementById("alignUpBtn");
@@ -143,6 +146,8 @@
   let spawnTimer = 0;
   let time = 0;
   let won = false;
+  let gameStarted = false;
+  let hintTimeLeft = 300; // 5 minutes (05:00)
 
   const keys = new Set();
   const pointer = { down: false, button: 0, x: 0, y: 0 };
@@ -198,6 +203,8 @@
     evaporatedCount = 0;
     spawnTimer = 0;
     won = false;
+    hintTimeLeft = 300; // Reset 5-minute hint timer on level start/restart
+    updateHintTimerUI();
     victoryOverlay.classList.add("hidden");
     playAgainBtn.textContent = currentLevelIdx < levels.length - 1 ? "Next Level" : "Play Again (Level 1)";
     initEnvironment();
@@ -245,6 +252,13 @@
     return Math.hypot(px - projX, py - projY);
   }
 
+  function updateHintTimerUI() {
+    const secs = Math.max(0, Math.ceil(hintTimeLeft));
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    hintTimerEl.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
   function updateInput() {
     const keyCW = keys.has("KeyD") || keys.has("ArrowRight") || keys.has("Space") || keys.has("KeyW") || keys.has("ArrowUp");
     const keyCCW = keys.has("KeyA") || keys.has("ArrowLeft") || keys.has("KeyS") || keys.has("ArrowDown");
@@ -284,7 +298,27 @@
 
   function update(dt) {
     time += dt;
+    if (!gameStarted) return;
     updateInput();
+
+    if (!won && hintTimeLeft > 0) {
+      hintTimeLeft = Math.max(0, hintTimeLeft - dt);
+      updateHintTimerUI();
+    }
+
+    // Pump alignment (Q / E or Align Up / Down buttons)
+    const alignDelta = (keys.has("KeyQ") || uiButtons.alignUp ? -1 : 0) + (keys.has("KeyE") || uiButtons.alignDown ? 1 : 0);
+    for (const pump of pumps) {
+      if (alignDelta !== 0) {
+        pump.angleOffset = Math.max(-0.45, Math.min(0.45, pump.angleOffset + alignDelta * dt * 0.65));
+      }
+      const baseDx = pump.baseX2 - pump.x1;
+      const baseDy = pump.baseY2 - pump.y1;
+      const len = Math.hypot(baseDx, baseDy);
+      const baseAngle = Math.atan2(baseDy, baseDx);
+      pump.x2 = pump.x1 + Math.cos(baseAngle + pump.angleOffset) * len;
+      pump.y2 = pump.y1 + Math.sin(baseAngle + pump.angleOffset) * len;
+    }
 
     // Smooth, responsive angular velocity
     for (const pump of pumps) {
@@ -629,6 +663,19 @@
 
   function drawPumps() {
     for (const pump of pumps) {
+      // Draw dashed target alignment guide if pump is misaligned
+      if (Math.abs(pump.angleOffset - pump.targetOffset) > 0.03) {
+        ctx.save();
+        ctx.setLineDash([7, 6]);
+        ctx.strokeStyle = "rgba(74, 222, 128, 0.7)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(pump.x1, pump.y1);
+        ctx.lineTo(pump.baseX2, pump.baseY2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       const dx = pump.x2 - pump.x1;
       const dy = pump.y2 - pump.y1;
       const len = Math.hypot(dx, dy);
@@ -746,7 +793,7 @@
   }
 
   window.addEventListener("keydown", (e) => {
-    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD"].includes(e.code)) {
+    if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE"].includes(e.code)) {
       e.preventDefault();
       keys.add(e.code);
     }
@@ -807,6 +854,13 @@
 
   bindHoldButton(cwBtn, "cw");
   bindHoldButton(ccwBtn, "ccw");
+  bindHoldButton(alignUpBtn, "alignUp");
+  bindHoldButton(alignDownBtn, "alignDown");
+
+  startGameBtn.addEventListener("click", () => {
+    gameStarted = true;
+    startOverlay.classList.add("hidden");
+  });
 
   resetBtn.addEventListener("click", () => loadLevel(currentLevelIdx));
   playAgainBtn.addEventListener("click", () => loadLevel(currentLevelIdx + 1));
