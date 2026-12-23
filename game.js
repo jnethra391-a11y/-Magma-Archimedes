@@ -153,6 +153,13 @@
       "Rotate pumps clockwise (<strong>D / → / Space</strong>) as soon as the steam jet clears.",
       "Use anticlockwise (<strong>A / ←</strong>) if you need to pull water back from an active vent.",
       "Guide water across all 3 screw-pumps to fill <strong>TARGET A</strong> (18 parcels) at the top."
+    ],
+    [
+      "Drifting volcanic fog will gradually obscure <strong>TARGET A</strong> and <strong>TARGET B</strong>.",
+      "Watch for the <strong>⚠ DRIFTING VOLCANIC FOG</strong> warning before targets fade.",
+      "Remember the upper cisterns sit on the far-right terrace—keep pumping steadily.",
+      "Once <strong>Target A</strong> is full, water automatically overflows into <strong>Target B</strong>.",
+      "Use clockwise rotation (<strong>D / → / Space</strong>) to lift water through both pumps."
     ]
   ];
 
@@ -250,6 +257,18 @@
         "<li><strong>4. Fill Target A:</strong> Deliver 18 water parcels to complete Level 2!</li>"
       ].join("");
       startGameBtn.textContent = "Start Level 2";
+      startOverlay.classList.remove("hidden");
+    } else if (currentLevelIdx === 2) {
+      gameStarted = false;
+      startTitleEl.textContent = "Level 3: Drifting Volcanic Fog";
+      startIntroEl.textContent = "Lift water to the upper cisterns while drifting fog obscures the distant targets.";
+      startListEl.innerHTML = [
+        "<li><strong>1. Spot Targets Early:</strong> Locate <strong>TARGET A</strong> and <strong>TARGET B</strong> on the upper-right terrace.</li>",
+        "<li><strong>2. Watch Fog Warnings:</strong> A banner warns you before fog thickens over the targets.</li>",
+        "<li><strong>3. Keep Pumping:</strong> Hold <strong>D / → / Space</strong> (or <strong>Left-Click</strong>) to lift water steadily.</li>",
+        "<li><strong>4. Fill Both Cisterns:</strong> Deliver 14 parcels to Target A and 14 to Target B!</li>"
+      ].join("");
+      startGameBtn.textContent = "Start Level 3";
       startOverlay.classList.remove("hidden");
     }
 
