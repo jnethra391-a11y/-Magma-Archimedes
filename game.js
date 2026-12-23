@@ -19,6 +19,11 @@
   const hintListEl = document.getElementById("hintList");
   const hintBtn = document.getElementById("hintBtn");
   const activeHintBannerEl = document.getElementById("activeHintBanner");
+  const hintOverlay = document.getElementById("hintOverlay");
+  const hintPopupTitleEl = document.getElementById("hintPopupTitle");
+  const hintPopupTextEl = document.getElementById("hintPopupText");
+  const nextHintBtn = document.getElementById("nextHintBtn");
+  const closeHintBtn = document.getElementById("closeHintBtn");
   const startTitleEl = startOverlay.querySelector("h2");
   const startIntroEl = startOverlay.querySelector(".start-intro");
   const startListEl = startOverlay.querySelector(".instruction-list");
@@ -1164,6 +1169,8 @@
     const text = hints[currentHintStep] || hints[0];
     activeHintBannerEl.innerHTML = `Step ${currentHintStep + 1}/5: ${text}`;
     activeHintBannerEl.classList.remove("hidden");
+    hintPopupTitleEl.textContent = `💡 Hint ${currentHintStep + 1} of 5`;
+    hintPopupTextEl.innerHTML = text;
   }
 
   function drawGuidedHintOverlay() {
@@ -1346,6 +1353,16 @@
   hintBtn.addEventListener("click", () => {
     hintActive = true;
     showCurrentHint();
+    hintOverlay.classList.remove("hidden");
+  });
+
+  nextHintBtn.addEventListener("click", () => {
+    currentHintStep = (currentHintStep + 1) % 5;
+    showCurrentHint();
+  });
+
+  closeHintBtn.addEventListener("click", () => {
+    hintOverlay.classList.add("hidden");
   });
 
   startGameBtn.addEventListener("click", () => {
