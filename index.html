@@ -34,6 +34,7 @@
           <span class="stat-label">Evaporated</span>
           <span class="stat-value warn" id="evaporatedCount">0</span>
         </div>
+        <button id="pauseBtn" class="btn-reset" type="button">⏸ Pause</button>
         <button id="resetBtn" class="btn-reset" type="button">Reset</button>
       </div>
     </header>
@@ -41,7 +42,65 @@
     <main class="canvas-stage">
       <canvas id="gameCanvas" width="1100" height="640"></canvas>
 
-      <div id="startOverlay" class="overlay" role="dialog" aria-live="polite">
+      <div id="mainMenuOverlay" class="overlay" role="dialog" aria-live="polite">
+        <div class="overlay-card" style="max-width: 420px; width: 90%;">
+          <h2 style="font-size: 1.6rem; margin-bottom: 6px;">🌋 Magma Archimedes</h2>
+          <p class="start-intro">Harness the Archimedes screw to rescue water from the volcanic depths.</p>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
+            <button id="menuPlayBtn" class="btn-primary" type="button" style="margin-top:0;">▶ Play</button>
+            <button id="menuLevelsBtn" class="btn-reset" type="button">🗺 Level Selection</button>
+            <button id="menuSettingsBtn" class="btn-reset" type="button">⚙ Settings</button>
+            <button id="menuSoundBtn" class="btn-reset" type="button">🔊 Sound: ON</button>
+            <button id="menuExitBtn" class="btn-reset" type="button">🚪 Exit</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="levelSelectOverlay" class="overlay hidden" role="dialog" aria-live="polite">
+        <div class="overlay-card" style="max-width: 460px; width: 90%;">
+          <h2>🗺 Select Level</h2>
+          <div id="levelButtonsGrid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0;"></div>
+          <button id="closeLevelsBtn" class="btn-reset" type="button">Back to Menu</button>
+        </div>
+      </div>
+
+      <div id="settingsOverlay" class="overlay hidden" role="dialog" aria-live="polite">
+        <div class="overlay-card" style="max-width: 420px; width: 90%; text-align: left;">
+          <h2 style="text-align: center; margin-bottom: 14px;">⚙ Settings</h2>
+          <div style="display: flex; flex-direction: column; gap: 12px; font-size: 0.9rem;">
+            <label style="display: flex; justify-content: space-between; align-items: center;">
+              <span>Music Volume</span>
+              <input id="musicVolSlider" type="range" min="0" max="100" value="60" />
+            </label>
+            <label style="display: flex; justify-content: space-between; align-items: center;">
+              <span>SFX Volume</span>
+              <input id="sfxVolSlider" type="range" min="0" max="100" value="80" />
+            </label>
+            <label style="display: flex; justify-content: space-between; align-items: center;">
+              <span>Difficulty</span>
+              <select id="difficultySelect" style="background:#2b1d1a; color:#f5ece6; border:1px solid #4a261c; border-radius:6px; padding:4px 8px;">
+                <option value="easy">Easy</option>
+                <option value="normal" selected>Normal</option>
+                <option value="hard">Hard</option>
+              </select>
+            </label>
+          </div>
+          <button id="closeSettingsBtn" class="btn-primary" type="button" style="width:100%; margin-top:16px;">Save & Back</button>
+        </div>
+      </div>
+
+      <div id="pauseOverlay" class="overlay hidden" role="dialog" aria-live="polite">
+        <div class="overlay-card" style="max-width: 340px; width: 90%;">
+          <h2>⏸ Game Paused</h2>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
+            <button id="resumeBtn" class="btn-primary" type="button" style="margin-top:0;">▶ Resume</button>
+            <button id="pauseRestartBtn" class="btn-reset" type="button">↻ Restart Level</button>
+            <button id="pauseMenuBtn" class="btn-reset" type="button">🏠 Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="startOverlay" class="overlay hidden" role="dialog" aria-live="polite">
         <div class="overlay-card start-card">
           <h2>Welcome to Magma Archimedes</h2>
           <p class="start-intro">

@@ -7,8 +7,27 @@
   const deliveredCountEl = document.getElementById("deliveredCount");
   const evaporatedCountEl = document.getElementById("evaporatedCount");
   const statusTextEl = document.getElementById("statusText");
+  const pauseBtn = document.getElementById("pauseBtn");
   const resetBtn = document.getElementById("resetBtn");
   const playAgainBtn = document.getElementById("playAgainBtn");
+  const mainMenuOverlay = document.getElementById("mainMenuOverlay");
+  const menuPlayBtn = document.getElementById("menuPlayBtn");
+  const menuLevelsBtn = document.getElementById("menuLevelsBtn");
+  const menuSettingsBtn = document.getElementById("menuSettingsBtn");
+  const menuSoundBtn = document.getElementById("menuSoundBtn");
+  const menuExitBtn = document.getElementById("menuExitBtn");
+  const levelSelectOverlay = document.getElementById("levelSelectOverlay");
+  const levelButtonsGrid = document.getElementById("levelButtonsGrid");
+  const closeLevelsBtn = document.getElementById("closeLevelsBtn");
+  const settingsOverlay = document.getElementById("settingsOverlay");
+  const musicVolSlider = document.getElementById("musicVolSlider");
+  const sfxVolSlider = document.getElementById("sfxVolSlider");
+  const difficultySelect = document.getElementById("difficultySelect");
+  const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+  const pauseOverlay = document.getElementById("pauseOverlay");
+  const resumeBtn = document.getElementById("resumeBtn");
+  const pauseRestartBtn = document.getElementById("pauseRestartBtn");
+  const pauseMenuBtn = document.getElementById("pauseMenuBtn");
   const startOverlay = document.getElementById("startOverlay");
   const startGameBtn = document.getElementById("startGameBtn");
   const victoryOverlay = document.getElementById("victoryOverlay");
@@ -203,7 +222,57 @@
   let time = 0;
   let won = false;
   let gameStarted = false;
-  let highlightTargets = false;
+  let isPaused = false;
+  let soundEnabled = true;
+  let musicVolume = 0.6;
+  let sfxVolume = 0.8;
+  let difficulty = "normal";
+
+  // Lightweight Web Audio SFX
+  let audioCtx = null;
+  function playTone(freq, duration = 0.08, type = "sine") {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.value = 0.08 * sfxVolume;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (_) {}
+  }
+
+  function isLevelUnlocked(idx) {
+    if (idx === 0) return true;
+    return localStorage.getItem(`magmaArchimedes_level${idx}Completed`) === "true";
+  }
+
+  function renderLevelSelect() {
+    levelButtonsGrid.innerHTML = "";
+    for (let i = 0; i < levels.length; i++) {
+      const unlocked = isLevelUnlocked(i);
+      const completed = localStorage.getItem(`magmaArchimedes_level${i + 1}Completed`) === "true";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = unlocked ? "btn-primary" : "btn-reset";
+      btn.style.marginTop = "0";
+      btn.style.padding = "10px 6px";
+      btn.disabled = !unlocked;
+      btn.textContent = completed ? `L${i + 1} ✓` : unlocked ? `L${i + 1}` : `🔒`;
+      btn.addEventListener("click", () => {
+        levelSelectOverlay.classList.add("hidden");
+        mainMenuOverlay.classList.add("hidden");
+        loadLevel(i);
+        if (i === 0) startOverlay.classList.remove("hidden");
+      });
+      levelButtonsGrid.appendChild(btn);
+    }
+  }
   let currentHintStep = 0;
   let hintActive = false;
 
@@ -409,7 +478,7 @@
 
   function update(dt) {
     time += dt;
-    if (!gameStarted) return;
+    if (!gameStarted || isPaused) return;
     updateInput();
 
     // Update cycling basalt vents
@@ -1352,7 +1421,75 @@
 
   startGameBtn.addEventListener("click", () => {
     gameStarted = true;
+    isPaused = false;
     startOverlay.classList.add("hidden");
+    playTone(520, 0.12);
+  });
+
+  menuPlayBtn.addEventListener("click", () => {
+    mainMenuOverlay.classList.add("hidden");
+    let highest = 0;
+    for (let i = 1; i < levels.length; i++) {
+      if (isLevelUnlocked(i)) highest = i;
+    }
+    loadLevel(highest);
+    if (highest === 0) startOverlay.classList.remove("hidden");
+    playTone(440, 0.1);
+  });
+
+  menuLevelsBtn.addEventListener("click", () => {
+    renderLevelSelect();
+    levelSelectOverlay.classList.remove("hidden");
+  });
+
+  closeLevelsBtn.addEventListener("click", () => {
+    levelSelectOverlay.classList.add("hidden");
+  });
+
+  menuSettingsBtn.addEventListener("click", () => {
+    settingsOverlay.classList.remove("hidden");
+  });
+
+  closeSettingsBtn.addEventListener("click", () => {
+    musicVolume = Number(musicVolSlider.value) / 100;
+    sfxVolume = Number(sfxVolSlider.value) / 100;
+    difficulty = difficultySelect.value;
+    settingsOverlay.classList.add("hidden");
+    playTone(600, 0.08);
+  });
+
+  menuSoundBtn.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    menuSoundBtn.textContent = soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+    if (soundEnabled) playTone(520, 0.08);
+  });
+
+  menuExitBtn.addEventListener("click", () => {
+    alert("Thanks for playing Magma Archimedes! You can close this tab anytime.");
+  });
+
+  pauseBtn.addEventListener("click", () => {
+    if (!gameStarted || won) return;
+    isPaused = true;
+    pauseOverlay.classList.remove("hidden");
+  });
+
+  resumeBtn.addEventListener("click", () => {
+    isPaused = false;
+    pauseOverlay.classList.add("hidden");
+  });
+
+  pauseRestartBtn.addEventListener("click", () => {
+    isPaused = false;
+    pauseOverlay.classList.add("hidden");
+    loadLevel(currentLevelIdx);
+  });
+
+  pauseMenuBtn.addEventListener("click", () => {
+    isPaused = false;
+    gameStarted = false;
+    pauseOverlay.classList.add("hidden");
+    mainMenuOverlay.classList.remove("hidden");
   });
 
   resetBtn.addEventListener("click", () => loadLevel(currentLevelIdx));
