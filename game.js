@@ -536,12 +536,14 @@
       if (p.life <= 0) particles.splice(i, 1);
     }
 
-    for (const item of celebrationItems) {
-      item.x += item.vx * dt;
-      item.y += item.vy * dt;
-      item.rot += dt * 3;
-      if (item.type === "confetti" && item.y > H + 20) item.y = -15;
-      if (item.type === "balloon" && item.y < -40) item.y = H + 30;
+    if (won && currentLevelIdx === 4) {
+      for (const item of celebrationItems) {
+        item.x += item.vx * dt;
+        item.y += item.vy * dt;
+        item.rot += dt * 3;
+        if (item.type === "confetti" && item.y > H + 20) item.y = -15;
+        if (item.type === "balloon" && item.y < -40) item.y = H + 30;
+      }
     }
 
     // Auto-advance interactive step-by-step hints when player completes each action
@@ -699,7 +701,7 @@
           const fy = 120 + (f % 2) * 70;
           spawnParticles(fx, fy, colors[f % colors.length], 22, 1.8);
         }
-        victoryTitleEl.textContent = "YOU WIN! GAME COMPLETED! 🏆";
+        victoryTitleEl.textContent = "YOU WIN! GAME COMPLETED! 🏆🎈";
         victoryMessageEl.textContent = "You filled Target A, Target B, and Target C across all 5 volcanic chambers!";
         nextLevelInstructionsEl.classList.add("hidden");
         playAgainBtn.textContent = "Play Again";
@@ -783,7 +785,7 @@
           const fy = 120 + (f % 2) * 70;
           spawnParticles(fx, fy, colors[f % colors.length], 22, 1.8);
         }
-        victoryTitleEl.textContent = "YOU WIN! GAME COMPLETED! 🏆";
+        victoryTitleEl.textContent = "YOU WIN! GAME COMPLETED! 🏆🎈";
         victoryMessageEl.textContent = "You filled Target A, Target B, and Target C across all 5 volcanic chambers!";
         nextLevelInstructionsEl.classList.add("hidden");
         playAgainBtn.textContent = "Play Again";
@@ -1276,6 +1278,7 @@
   }
 
   function drawCelebration() {
+    if (!won || currentLevelIdx !== 4 || !cisterns.every((c) => c.water >= c.maxWater)) return;
     for (const item of celebrationItems) {
       ctx.save();
       ctx.translate(item.x, item.y);
