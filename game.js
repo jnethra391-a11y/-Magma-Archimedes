@@ -16,6 +16,10 @@
   const victoryMessageEl = document.getElementById("victoryMessage");
   const nextLevelInstructionsEl = document.getElementById("nextLevelInstructions");
   const hintTimerEl = document.getElementById("hintTimer");
+  const hintListEl = document.getElementById("hintList");
+  const startTitleEl = startOverlay.querySelector("h2");
+  const startIntroEl = startOverlay.querySelector(".start-intro");
+  const startListEl = startOverlay.querySelector(".instruction-list");
   const ccwBtn = document.getElementById("ccwBtn");
   const cwBtn = document.getElementById("cwBtn");
   const alignUpBtn = document.getElementById("alignUpBtn");
@@ -137,6 +141,23 @@
     }
   ];
 
+  const levelHints = [
+    [
+      "Align the screw-pump with the dashed green target line using <strong>Q</strong> or <strong>E</strong> before pumping.",
+      "Hold <strong>D</strong>, <strong>→</strong>, or <strong>Space</strong> to rotate clockwise and lift water upward.",
+      "If water moves backward, switch from anticlockwise (<strong>A / ←</strong>) to clockwise.",
+      "Keep water parcels away from the molten lava at the bottom so they don't evaporate.",
+      "Watch the cistern counter—once full, the level completes automatically!"
+    ],
+    [
+      "Watch the cycling basalt vents: they stay safe for <strong>4.5s</strong> before warning.",
+      "When a vent pulses <strong>⚠ VENT</strong>, pause rotating clockwise for a moment.",
+      "Rotate pumps clockwise (<strong>D / → / Space</strong>) as soon as the steam jet clears.",
+      "Use anticlockwise (<strong>A / ←</strong>) if you need to pull water back from an active vent.",
+      "Guide water across all 3 screw-pumps to fill <strong>TARGET A</strong> (18 parcels) at the top."
+    ]
+  ];
+
   let currentLevelIdx = 0;
   let ledges = [];
   let obstacles = [];
@@ -214,6 +235,26 @@
     won = false;
     hintTimeLeft = 300; // Reset 5-minute hint timer on level start/restart
     updateHintTimerUI();
+
+    // Update 5-hint box for the current level
+    const hints = levelHints[currentLevelIdx] || levelHints[0];
+    hintListEl.innerHTML = hints.map((h) => `<li>${h}</li>`).join("");
+
+    // Show pre-level instructions for Level 1 and Level 2
+    if (currentLevelIdx === 1) {
+      gameStarted = false;
+      startTitleEl.textContent = "Level 2: Cycling Basalt Vents";
+      startIntroEl.textContent = "Time your pump rotation around the cycling basalt vents to reach the top cistern.";
+      startListEl.innerHTML = [
+        "<li><strong>1. Watch the Vents:</strong> Vents stay safe for 4.5s, flash <strong>⚠ VENT</strong> for 1s, then block for 1.5s.</li>",
+        "<li><strong>2. Rotate When Safe:</strong> Hold <strong>D / → / Space</strong> (or <strong>Left-Click</strong>) to lift water past open vents.</li>",
+        "<li><strong>3. Reverse if Blocked:</strong> Hold <strong>A / ←</strong> (or <strong>Right-Click</strong>) to pull water back if needed.</li>",
+        "<li><strong>4. Fill Target A:</strong> Deliver 18 water parcels to complete Level 2!</li>"
+      ].join("");
+      startGameBtn.textContent = "Start Level 2";
+      startOverlay.classList.remove("hidden");
+    }
+
     victoryOverlay.classList.add("hidden");
     nextLevelInstructionsEl.classList.add("hidden");
     playAgainBtn.textContent = currentLevelIdx < levels.length - 1 ? "Continue" : "Play Again (Level 1)";
