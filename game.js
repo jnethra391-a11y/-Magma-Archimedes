@@ -134,7 +134,8 @@
       cisterns: [
         { x: 855, y: 105, w: 82, h: 80, maxWater: 16, label: "A" },
         { x: 960, y: 105, w: 82, h: 80, maxWater: 16, label: "B" }
-      ]
+      ],
+      hasPressureCycle: true
     }
   ];
 
@@ -166,6 +167,13 @@
       "Follow the dashed directional arrows showing each channel's path.",
       "Align pumps smoothly and alternate directions to distribute water evenly between both cisterns.",
       "Fill both <strong>TARGET A</strong> (12) and <strong>TARGET B</strong> (12) to complete Level 4!"
+    ],
+    [
+      "Watch the <strong>Pressure-Cycle Gauge</strong> at the top: <strong>OPTIMAL</strong> boosts pump speed!",
+      "Chain all 3 screw-pumps clockwise (<strong>D / → / Space</strong>) to lift water across the 4 terraces.",
+      "Use <strong>Anticlockwise (A / ←)</strong> briefly if parcels bunch up near a spire.",
+      "Once <strong>TARGET A</strong> (16) is full, water overflows into <strong>TARGET B</strong> (16).",
+      "Fill both upper cisterns to win the entire game!"
     ]
   ];
 
@@ -179,6 +187,7 @@
 
   let parcels = [];
   let particles = [];
+  let celebrationItems = [];
   let embers = [];
   let lavaBubbles = [];
   let deliveredCount = 0;
@@ -241,6 +250,7 @@
 
     parcels = [];
     particles = [];
+    celebrationItems = [];
     deliveredCount = 0;
     evaporatedCount = 0;
     spawnTimer = 0;
@@ -288,6 +298,18 @@
         "<li><strong>4. Fill Both Cisterns:</strong> Deliver 12 parcels to Target A and 12 to Target B!</li>"
       ].join("");
       startGameBtn.textContent = "Start Level 4";
+      startOverlay.classList.remove("hidden");
+    } else if (currentLevelIdx === 4) {
+      gameStarted = false;
+      startTitleEl.textContent = "Level 5: Pressure-Cycle Finale";
+      startIntroEl.textContent = "Master the controlled pressure-cycle system and fill both upper cisterns to win!";
+      startListEl.innerHTML = [
+        "<li><strong>1. Pressure-Cycle System:</strong> Watch the top gauge—<strong>OPTIMAL</strong> pressure boosts pump lift speed.</li>",
+        "<li><strong>2. Chain 3 Pumps:</strong> Hold <strong>D / → / Space</strong> (or <strong>Left-Click</strong>) to lift water across all 4 terraces.</li>",
+        "<li><strong>3. Avoid Spires:</strong> Guide water cleanly past the volcanic spires into the upper terrace.</li>",
+        "<li><strong>4. Fill Both Targets:</strong> Fill <strong>TARGET A</strong> (16) and <strong>TARGET B</strong> (16) to complete the game!</li>"
+      ].join("");
+      startGameBtn.textContent = "Start Level 5";
       startOverlay.classList.remove("hidden");
     }
 
@@ -448,6 +470,14 @@
       if (p.life <= 0) particles.splice(i, 1);
     }
 
+    for (const item of celebrationItems) {
+      item.x += item.vx * dt;
+      item.y += item.vy * dt;
+      item.rot += dt * 3;
+      if (item.type === "confetti" && item.y > H + 20) item.y = -15;
+      if (item.type === "balloon" && item.y < -40) item.y = H + 30;
+    }
+
     for (let i = parcels.length - 1; i >= 0; i--) {
       const parcel = parcels[i];
 
@@ -563,7 +593,26 @@
             parcels.splice(i, 1);
             collected = true;
             break;
-          } else {
+          } else if (currentLevelIdx === 4) {
+        localStorage.setItem("magmaArchimedes_level5Completed", "true");
+        const colors = ["#fbbf24", "#38bdf8", "#ff5e1a", "#4ade80", "#f472b6", "#a78bfa"];
+        for (let i = 0; i < 65; i++) {
+          celebrationItems.push({
+            type: i < 14 ? "balloon" : "confetti",
+            x: 80 + Math.random() * (W - 160),
+            y: i < 14 ? H + Math.random() * 120 : -20 - Math.random() * 150,
+            vx: (Math.random() - 0.5) * 60,
+            vy: i < 14 ? -(75 + Math.random() * 55) : 90 + Math.random() * 90,
+            size: i < 14 ? 14 + Math.random() * 8 : 5 + Math.random() * 5,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2
+          });
+        }
+        victoryTitleEl.textContent = "YOU WIN! GAME COMPLETED! 🏆🎉🎊";
+        victoryMessageEl.textContent = "You conquered all 5 volcanic chambers and secured the water supply!";
+        nextLevelInstructionsEl.classList.add("hidden");
+        playAgainBtn.textContent = "Play Again";
+      } else {
             parcel.y = c.y - parcel.r;
             parcel.vy = -65;
             parcel.vx = 120;
@@ -622,6 +671,25 @@
         nextLevelInstructionsEl.textContent = "Final Level 5 Challenge: Conquer the ultimate volcanic chamber—chain 3 screw-pumps past tall basalt spires to fill both top cisterns!";
         nextLevelInstructionsEl.classList.remove("hidden");
         playAgainBtn.textContent = "Continue";
+      } else if (currentLevelIdx === 4) {
+        localStorage.setItem("magmaArchimedes_level5Completed", "true");
+        const colors = ["#fbbf24", "#38bdf8", "#ff5e1a", "#4ade80", "#f472b6", "#a78bfa"];
+        for (let i = 0; i < 65; i++) {
+          celebrationItems.push({
+            type: i < 14 ? "balloon" : "confetti",
+            x: 80 + Math.random() * (W - 160),
+            y: i < 14 ? H + Math.random() * 120 : -20 - Math.random() * 150,
+            vx: (Math.random() - 0.5) * 60,
+            vy: i < 14 ? -(75 + Math.random() * 55) : 90 + Math.random() * 90,
+            size: i < 14 ? 14 + Math.random() * 8 : 5 + Math.random() * 5,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2
+          });
+        }
+        victoryTitleEl.textContent = "YOU WIN! GAME COMPLETED! 🏆🎉🎊";
+        victoryMessageEl.textContent = "You conquered all 5 volcanic chambers and secured the water supply!";
+        nextLevelInstructionsEl.classList.add("hidden");
+        playAgainBtn.textContent = "Play Again";
       } else {
         victoryTitleEl.textContent = `Level ${currentLevelIdx + 1} Completed! 🎉`;
         victoryMessageEl.textContent = "You cooled the volcanic chamber and secured the water supply.";
@@ -1032,6 +1100,54 @@
     }
   }
 
+  function drawPressureCycle() {
+    const lvl = levels[currentLevelIdx];
+    if (!lvl.hasPressureCycle) return;
+    const pressure = (Math.sin(time * 0.9) + 1) * 0.5;
+    const isOptimal = pressure >= 0.35;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 10, 9, 0.82)";
+    ctx.strokeStyle = isOptimal ? "#4ade80" : "#f59e0b";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(W / 2 - 170, 18, 340, 32, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isOptimal ? "#86efac" : "#fde68a";
+    ctx.font = "bold 13px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      isOptimal ? "⚡ PRESSURE: OPTIMAL (BOOSTED LIFT)" : "⚠ PRESSURE: SURGE (STEADY FLOW)",
+      W / 2,
+      39
+    );
+    ctx.restore();
+  }
+
+  function drawCelebration() {
+    for (const item of celebrationItems) {
+      ctx.save();
+      ctx.translate(item.x, item.y);
+      ctx.fillStyle = item.color;
+      if (item.type === "balloon") {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, item.size * 0.75, item.size, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.5)";
+        ctx.beginPath();
+        ctx.moveTo(0, item.size);
+        ctx.lineTo(0, item.size + 18);
+        ctx.stroke();
+      } else {
+        ctx.rotate(item.rot);
+        ctx.fillRect(-item.size / 2, -item.size / 2, item.size, item.size * 0.6);
+      }
+      ctx.restore();
+    }
+  }
+
   function render() {
     drawLavaTubeBackground();
     drawBasaltLedgesAndChannels();
@@ -1043,6 +1159,8 @@
     drawLava();
     drawParticles();
     drawDriftingFog();
+    drawPressureCycle();
+    drawCelebration();
 
     const lvl = levels[currentLevelIdx];
     if (lvl.hint && !won) {
