@@ -88,7 +88,8 @@
       cisterns: [
         { x: 775, y: 158, w: 84, h: 80, maxWater: 14, label: "A" },
         { x: 935, y: 158, w: 84, h: 80, maxWater: 14, label: "B" }
-      ]
+      ],
+      hasFog: true
     },
     {
       spring: { x: 82, y: 426 },
@@ -882,6 +883,46 @@
     ctx.globalAlpha = 1;
   }
 
+  function drawDriftingFog() {
+    const lvl = levels[currentLevelIdx];
+    if (!lvl.hasFog) return;
+
+    // Gradually cycle fog density over time (0.15 to 0.88)
+    const fogCycle = (Math.sin(time * 0.35 - 1.0) + 1) * 0.5;
+    const fogAlpha = 0.12 + fogCycle * 0.76;
+
+    // Drifting fog clouds over the distant upper-right target area
+    for (let i = 0; i < 5; i++) {
+      const cx = 740 + ((time * 22 + i * 75) % 340);
+      const cy = 120 + Math.sin(time * 0.8 + i) * 28 + (i % 2) * 35;
+      const grad = ctx.createRadialGradient(cx, cy, 20, cx, cy, 130);
+      grad.addColorStop(0, `rgba(148, 163, 184, ${fogAlpha * 0.65})`);
+      grad.addColorStop(1, "rgba(148, 163, 184, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 130, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Warning indicator before targets become difficult to see
+    if (fogCycle > 0.45 && !won) {
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 10, 9, 0.82)";
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 230, 18, 460, 32, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "bold 13px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("⚠ DRIFTING VOLCANIC FOG — DISTANT TARGETS OBSCURED", W / 2, 39);
+      ctx.restore();
+    }
+  }
+
   function render() {
     drawLavaTubeBackground();
     drawBasaltLedgesAndChannels();
@@ -892,6 +933,7 @@
     drawParcels();
     drawLava();
     drawParticles();
+    drawDriftingFog();
 
     const lvl = levels[currentLevelIdx];
     if (lvl.hint && !won) {
