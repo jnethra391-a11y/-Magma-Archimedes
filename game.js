@@ -203,7 +203,6 @@
   let time = 0;
   let won = false;
   let gameStarted = false;
-  let hintTimeLeft = 300; // 5 minutes (05:00)
   let highlightTargets = false;
   let currentHintStep = 0;
   let hintActive = false;
@@ -264,11 +263,9 @@
     evaporatedCount = 0;
     spawnTimer = 0;
     won = false;
-    hintTimeLeft = 300; // Reset 5-minute hint timer on level start/restart
     currentHintStep = 0;
     hintActive = false;
     activeHintBannerEl.classList.add("hidden");
-    updateHintTimerUI();
 
     // Update 5-hint box for the current level
     const hints = levelHints[currentLevelIdx] || levelHints[0];
@@ -373,13 +370,6 @@
     return Math.hypot(px - projX, py - projY);
   }
 
-  function updateHintTimerUI() {
-    const secs = Math.max(0, Math.ceil(hintTimeLeft));
-    const m = Math.floor(secs / 60);
-    const s = secs % 60;
-    hintTimerEl.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  }
-
   function updateInput() {
     const keyCW = keys.has("KeyD") || keys.has("ArrowRight") || keys.has("Space") || keys.has("KeyW") || keys.has("ArrowUp");
     const keyCCW = keys.has("KeyA") || keys.has("ArrowLeft") || keys.has("KeyS") || keys.has("ArrowDown");
@@ -421,11 +411,6 @@
     time += dt;
     if (!gameStarted) return;
     updateInput();
-
-    if (!won && hintTimeLeft > 0) {
-      hintTimeLeft = Math.max(0, hintTimeLeft - dt);
-      updateHintTimerUI();
-    }
 
     // Update cycling basalt vents
     for (const v of vents) {
