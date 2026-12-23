@@ -60,6 +60,10 @@
         { id: 2, x1: 490, y1: 378, x2: 620, y2: 260, radius: 21 },
         { id: 3, x1: 755, y1: 274, x2: 865, y2: 172, radius: 21 }
       ],
+      vents: [
+        { x: 455, y: 315, w: 32, h: 75, cycle: 7.0, safeEnd: 4.5, warnEnd: 5.5, offset: 0 },
+        { x: 705, y: 210, w: 32, h: 75, cycle: 7.0, safeEnd: 4.5, warnEnd: 5.5, offset: 3.5 }
+      ],
       cisterns: [
         { x: 885, y: 115, w: 96, h: 80, maxWater: 18, label: "A" }
       ]
@@ -136,6 +140,7 @@
   let currentLevelIdx = 0;
   let ledges = [];
   let obstacles = [];
+  let vents = [];
   let pumps = [];
   let cisterns = [];
   let springPos = { x: 82, y: 426 };
@@ -188,6 +193,7 @@
     springPos = { ...lvl.spring };
     ledges = lvl.ledges.map((l) => ({ ...l }));
     obstacles = lvl.obstacles.map((o) => ({ ...o }));
+    vents = (lvl.vents || []).map((v) => ({ ...v, state: "safe" }));
     pumps = lvl.pumps.map((p) => ({
       ...p,
       baseX2: p.x2,
@@ -310,6 +316,14 @@
       updateHintTimerUI();
     }
 
+    // Update cycling basalt vents
+    for (const v of vents) {
+      const t = (time + v.offset) % v.cycle;
+      if (t < v.safeEnd) v.state = "safe";
+      else if (t < v.warnEnd) v.state = "warning";
+      else v.state = "blocking";
+    }
+
     // Pump alignment (Q / E or Align Up / Down buttons)
     const alignDelta = (keys.has("KeyQ") || uiButtons.alignUp ? -1 : 0) + (keys.has("KeyE") || uiButtons.alignDown ? 1 : 0);
     for (const pump of pumps) {
@@ -418,6 +432,21 @@
         ) {
           parcel.vx = -parcel.vx * 0.55;
           parcel.x += parcel.vx > 0 ? 5 : -5;
+        }
+      }
+
+      // Cycling basalt vent collision when blocking
+      for (const v of vents) {
+        if (
+          v.state === "blocking" &&
+          parcel.x + parcel.r > v.x &&
+          parcel.x - parcel.r < v.x + v.w &&
+          parcel.y + parcel.r > v.y &&
+          parcel.y - parcel.r < v.y + v.h
+        ) {
+          parcel.vx = -Math.abs(parcel.vx) * 0.6 - 25;
+          parcel.vy = -30;
+          parcel.x = v.x - parcel.r - 2;
         }
       }
 
@@ -648,6 +677,36 @@
     }
   }
 
+  function drawVents() {
+    for (const v of vents) {
+      // Vent base nozzle on terrace
+      ctx.fillStyle = "#332623";
+      ctx.strokeStyle = "#78625b";
+      ctx.lineWidth = 2;
+      ctx.fillRect(v.x, v.y + v.h - 14, v.w, 14);
+      ctx.strokeRect(v.x, v.y + v.h - 14, v.w, 14);
+
+      if (v.state === "warning") {
+        const pulse = 0.45 + Math.sin(time * 12) * 0.35;
+        ctx.fillStyle = `rgba(251, 191, 36, ${pulse})`;
+        ctx.fillRect(v.x + 4, v.y, v.w - 8, v.h - 14);
+        ctx.fillStyle = "#fef08a";
+        ctx.font = "bold 11px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("⚠ VENT", v.x + v.w / 2, v.y - 6);
+      } else if (v.state === "blocking") {
+        const jetGrad = ctx.createLinearGradient(0, v.y + v.h - 14, 0, v.y);
+        jetGrad.addColorStop(0, "rgba(255, 94, 26, 0.92)");
+        jetGrad.addColorStop(1, "rgba(226, 232, 240, 0.75)");
+        ctx.fillStyle = jetGrad;
+        ctx.fillRect(v.x + 2, v.y, v.w - 4, v.h - 14);
+        ctx.strokeStyle = "#ff5e1a";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(v.x + 2, v.y, v.w - 4, v.h - 14);
+      }
+    }
+  }
+
   function drawCisterns() {
     for (const c of cisterns) {
       ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
@@ -775,6 +834,7 @@
     drawLavaTubeBackground();
     drawBasaltLedgesAndChannels();
     drawObstacles();
+    drawVents();
     drawCisterns();
     drawPumps();
     drawParcels();
