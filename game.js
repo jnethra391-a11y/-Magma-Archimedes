@@ -12,6 +12,9 @@
   const startOverlay = document.getElementById("startOverlay");
   const startGameBtn = document.getElementById("startGameBtn");
   const victoryOverlay = document.getElementById("victoryOverlay");
+  const victoryTitleEl = document.getElementById("victoryTitle");
+  const victoryMessageEl = document.getElementById("victoryMessage");
+  const nextLevelInstructionsEl = document.getElementById("nextLevelInstructions");
   const hintTimerEl = document.getElementById("hintTimer");
   const ccwBtn = document.getElementById("ccwBtn");
   const cwBtn = document.getElementById("cwBtn");
@@ -206,7 +209,8 @@
     hintTimeLeft = 300; // Reset 5-minute hint timer on level start/restart
     updateHintTimerUI();
     victoryOverlay.classList.add("hidden");
-    playAgainBtn.textContent = currentLevelIdx < levels.length - 1 ? "Next Level" : "Play Again (Level 1)";
+    nextLevelInstructionsEl.classList.add("hidden");
+    playAgainBtn.textContent = currentLevelIdx < levels.length - 1 ? "Continue" : "Play Again (Level 1)";
     initEnvironment();
     updateHUD();
   }
@@ -470,6 +474,19 @@
 
     if (!won && cisterns.every((c) => c.water >= c.maxWater)) {
       won = true;
+      if (currentLevelIdx === 0) {
+        localStorage.setItem("magmaArchimedes_level1Completed", "true");
+        victoryTitleEl.textContent = "Level 1 Completed! Great Job! 🎉";
+        victoryMessageEl.textContent = "You aligned the screw-pump and filled the upper cistern!";
+        nextLevelInstructionsEl.textContent = "Level 2 Instructions: Use 3 screw-pumps across multiple basalt terraces to lift water around the volcanic spires into the top cistern.";
+        nextLevelInstructionsEl.classList.remove("hidden");
+        playAgainBtn.textContent = "Continue";
+      } else {
+        victoryTitleEl.textContent = `Level ${currentLevelIdx + 1} Completed! 🎉`;
+        victoryMessageEl.textContent = "You cooled the volcanic chamber and secured the water supply.";
+        nextLevelInstructionsEl.classList.add("hidden");
+        playAgainBtn.textContent = currentLevelIdx < levels.length - 1 ? "Continue" : "Play Again (Level 1)";
+      }
       victoryOverlay.classList.remove("hidden");
     }
 
