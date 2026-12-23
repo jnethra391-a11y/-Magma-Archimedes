@@ -145,21 +145,21 @@
         { x: 35, y: 502, w: 185, h: 76 },
         { x: 310, y: 395, w: 195, h: 44 },
         { x: 575, y: 285, w: 195, h: 44 },
-        { x: 820, y: 185, w: 245, h: 44 }
+        { x: 760, y: 185, w: 320, h: 44 }
       ],
       obstacles: [
         { x: 240, y: 465, w: 44, h: 110 },
-        { x: 520, y: 355, w: 40, h: 220 },
-        { x: 775, y: 255, w: 36, h: 320 }
+        { x: 520, y: 355, w: 40, h: 220 }
       ],
       pumps: [
         { id: 1, x1: 188, y1: 490, x2: 340, y2: 372, radius: 21 },
         { id: 2, x1: 475, y1: 382, x2: 605, y2: 262, radius: 21 },
-        { id: 3, x1: 740, y1: 274, x2: 850, y2: 162, radius: 21 }
+        { id: 3, x1: 725, y1: 274, x2: 810, y2: 162, radius: 21 }
       ],
       cisterns: [
-        { x: 855, y: 105, w: 82, h: 80, maxWater: 16, label: "A" },
-        { x: 960, y: 105, w: 82, h: 80, maxWater: 16, label: "B" }
+        { x: 780, y: 105, w: 78, h: 80, maxWater: 10, label: "A" },
+        { x: 880, y: 105, w: 78, h: 80, maxWater: 10, label: "B" },
+        { x: 980, y: 105, w: 78, h: 80, maxWater: 10, label: "C" }
       ],
       hasPressureCycle: true
     }
@@ -693,8 +693,14 @@
             rot: Math.random() * Math.PI * 2
           });
         }
-        victoryTitleEl.textContent = "YOU WIN! GAME COMPLETED! 🏆🎉🎊";
-        victoryMessageEl.textContent = "You conquered all 5 volcanic chambers and secured the water supply!";
+        // Fireworks bursts
+        for (let f = 0; f < 5; f++) {
+          const fx = 180 + f * 185;
+          const fy = 120 + (f % 2) * 70;
+          spawnParticles(fx, fy, colors[f % colors.length], 22, 1.8);
+        }
+        victoryTitleEl.textContent = "YOU WIN! GAME COMPLETED! 🏆";
+        victoryMessageEl.textContent = "You filled Target A, Target B, and Target C across all 5 volcanic chambers!";
         nextLevelInstructionsEl.classList.add("hidden");
         playAgainBtn.textContent = "Play Again";
       } else {
@@ -771,8 +777,14 @@
             rot: Math.random() * Math.PI * 2
           });
         }
-        victoryTitleEl.textContent = "YOU WIN! GAME COMPLETED! 🏆🎉🎊";
-        victoryMessageEl.textContent = "You conquered all 5 volcanic chambers and secured the water supply!";
+        // Fireworks bursts
+        for (let f = 0; f < 5; f++) {
+          const fx = 180 + f * 185;
+          const fy = 120 + (f % 2) * 70;
+          spawnParticles(fx, fy, colors[f % colors.length], 22, 1.8);
+        }
+        victoryTitleEl.textContent = "YOU WIN! GAME COMPLETED! 🏆";
+        victoryMessageEl.textContent = "You filled Target A, Target B, and Target C across all 5 volcanic chambers!";
         nextLevelInstructionsEl.classList.add("hidden");
         playAgainBtn.textContent = "Play Again";
       } else {
@@ -1030,10 +1042,10 @@
       ctx.lineWidth = c.glow ? 4 : 3;
       ctx.strokeRect(c.x, c.y, c.w, c.h);
 
-      ctx.fillStyle = "#fbbf24";
+      ctx.fillStyle = fillRatio >= 1 ? "#4ade80" : "#fbbf24";
       ctx.font = "bold 12px Segoe UI, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(`TARGET ${c.label}`, c.x + c.w / 2, c.y - 8);
+      ctx.fillText(fillRatio >= 1 ? `TARGET ${c.label} ✓` : `TARGET ${c.label}`, c.x + c.w / 2, c.y - 8);
       ctx.font = "bold 12px Segoe UI, sans-serif";
       ctx.fillStyle = "#e0f2fe";
       ctx.fillText(`${c.water}/${c.maxWater}`, c.x + c.w / 2, c.y + c.h / 2 + 4);
