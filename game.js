@@ -94,24 +94,23 @@
     {
       spring: { x: 82, y: 426 },
       ledges: [
-        { x: 35, y: 502, w: 185, h: 76 },
-        { x: 315, y: 405, w: 185, h: 44 },
-        { x: 565, y: 300, w: 185, h: 44 },
-        { x: 815, y: 200, w: 245, h: 44 }
+        { x: 35, y: 502, w: 195, h: 76 },   // Lower spring basin
+        { x: 340, y: 360, w: 230, h: 44 },  // Central splitter terrace
+        { x: 80, y: 220, w: 240, h: 42 },   // Left upper channel -> Target A
+        { x: 690, y: 220, w: 260, h: 42 }   // Right upper channel -> Target B
       ],
-      obstacles: [
-        { x: 245, y: 472, w: 42, h: 102 },
-        { x: 515, y: 375, w: 36, h: 200 },
-        { x: 765, y: 270, w: 36, h: 305 }
-      ],
+      obstacles: [],
       pumps: [
-        { id: 1, x1: 188, y1: 490, x2: 345, y2: 382, radius: 21 },
-        { id: 2, x1: 470, y1: 392, x2: 595, y2: 276, radius: 21 },
-        { id: 3, x1: 720, y1: 288, x2: 845, y2: 176, radius: 21 }
+        { id: 1, x1: 195, y1: 490, x2: 375, y2: 336, radius: 22 }, // Main lift to splitter
+        { id: 2, x1: 525, y1: 348, x2: 715, y2: 196, radius: 22 }  // Right channel lift (CW)
       ],
       cisterns: [
-        { x: 855, y: 120, w: 82, h: 80, maxWater: 14, label: "A" },
-        { x: 960, y: 120, w: 82, h: 80, maxWater: 14, label: "B" }
+        { x: 110, y: 140, w: 86, h: 80, maxWater: 12, label: "A" },
+        { x: 830, y: 140, w: 86, h: 80, maxWater: 12, label: "B" }
+      ],
+      splitChannels: [
+        { x1: 365, y1: 340, x2: 280, y2: 205, label: "← TO TARGET A (Hold A / ←)", color: "#fbbf24" },
+        { x1: 545, y1: 340, x2: 690, y2: 205, label: "→ TO TARGET B (Hold D / →)", color: "#38bdf8" }
       ]
     },
     {
@@ -478,7 +477,13 @@
           parcel.y = ledge.y - parcel.r;
           parcel.vy = -parcel.vy * 0.2;
           parcel.vx *= 0.96;
-          if (parcel.vx < 44) parcel.vx += 52 * dt;
+          // Level 4 split-pathway routing on central splitter terrace
+          if (currentLevelIdx === 3 && ledge.x === 340 && pumps[0] && pumps[0].dir === -1) {
+            parcel.vx = -110;
+            parcel.vy = -210;
+          } else if (parcel.vx < 44) {
+            parcel.vx += 52 * dt;
+          }
         }
       }
 
@@ -721,6 +726,37 @@
       ctx.strokeStyle = "#78625b";
       ctx.lineWidth = 2;
       ctx.strokeRect(l.x, l.y, l.w, l.h);
+    }
+
+    // Level 4 split-channel directional arrows
+    const lvl = levels[currentLevelIdx];
+    if (lvl.splitChannels) {
+      for (const ch of lvl.splitChannels) {
+        ctx.save();
+        ctx.strokeStyle = ch.color;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(ch.x1, ch.y1);
+        ctx.lineTo(ch.x2, ch.y2);
+        ctx.stroke();
+
+        // Arrowhead
+        const angle = Math.atan2(ch.y2 - ch.y1, ch.x2 - ch.x1);
+        ctx.setLineDash([]);
+        ctx.fillStyle = ch.color;
+        ctx.beginPath();
+        ctx.moveTo(ch.x2, ch.y2);
+        ctx.lineTo(ch.x2 - 12 * Math.cos(angle - 0.4), ch.y2 - 12 * Math.sin(angle - 0.4));
+        ctx.lineTo(ch.x2 - 12 * Math.cos(angle + 0.4), ch.y2 - 12 * Math.sin(angle + 0.4));
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.font = "bold 12px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(ch.label, (ch.x1 + ch.x2) / 2, (ch.y1 + ch.y2) / 2 - 10);
+        ctx.restore();
+      }
     }
 
     ctx.fillStyle = "#475569";
