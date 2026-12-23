@@ -55,21 +55,18 @@
         { x: 590, y: 285, w: 195, h: 44 },
         { x: 830, y: 195, w: 230, h: 42 }
       ],
-      obstacles: [
-        { x: 260, y: 475, w: 42, h: 100 },
-        { x: 540, y: 365, w: 36, h: 210 }
-      ],
+      obstacles: [],
       pumps: [
         { id: 1, x1: 195, y1: 490, x2: 360, y2: 365, radius: 21 },
         { id: 2, x1: 490, y1: 378, x2: 620, y2: 260, radius: 21 },
         { id: 3, x1: 755, y1: 274, x2: 865, y2: 172, radius: 21 }
       ],
       vents: [
-        { x: 455, y: 315, w: 32, h: 75, cycle: 7.0, safeEnd: 4.5, warnEnd: 5.5, offset: 0 },
-        { x: 705, y: 210, w: 32, h: 75, cycle: 7.0, safeEnd: 4.5, warnEnd: 5.5, offset: 3.5 }
+        { x: 455, y: 315, w: 32, h: 75, cycle: 8.0, safeEnd: 5.5, warnEnd: 6.7, offset: 0 },
+        { x: 705, y: 210, w: 32, h: 75, cycle: 8.0, safeEnd: 5.5, warnEnd: 6.7, offset: 4.0 }
       ],
       cisterns: [
-        { x: 885, y: 115, w: 96, h: 80, maxWater: 18, label: "A" }
+        { x: 885, y: 115, w: 96, h: 80, maxWater: 15, label: "A" }
       ]
     },
     {
@@ -738,19 +735,26 @@
         const pulse = 0.45 + Math.sin(time * 12) * 0.35;
         ctx.fillStyle = `rgba(251, 191, 36, ${pulse})`;
         ctx.fillRect(v.x + 4, v.y, v.w - 8, v.h - 14);
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(v.x + 4, v.y, v.w - 8, v.h - 14);
         ctx.fillStyle = "#fef08a";
         ctx.font = "bold 11px Segoe UI, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("⚠ VENT", v.x + v.w / 2, v.y - 6);
+        ctx.fillText("⚠ WARNING", v.x + v.w / 2, v.y - 6);
       } else if (v.state === "blocking") {
         const jetGrad = ctx.createLinearGradient(0, v.y + v.h - 14, 0, v.y);
         jetGrad.addColorStop(0, "rgba(255, 94, 26, 0.92)");
         jetGrad.addColorStop(1, "rgba(226, 232, 240, 0.75)");
         ctx.fillStyle = jetGrad;
         ctx.fillRect(v.x + 2, v.y, v.w - 4, v.h - 14);
-        ctx.strokeStyle = "#ff5e1a";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 2.5;
         ctx.strokeRect(v.x + 2, v.y, v.w - 4, v.h - 14);
+        ctx.fillStyle = "#fca5a5";
+        ctx.font = "bold 11px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("✖ BLOCKED", v.x + v.w / 2, v.y - 6);
       }
     }
   }
