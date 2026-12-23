@@ -81,12 +81,16 @@
 
     <section class="hint-box" aria-label="Level Hints">
       <div class="hint-header">
-        <h3>💡 Level Hints</h3>
+        <div class="hint-title-group">
+          <h3>💡 Level Hints</h3>
+          <button id="hintBtn" class="btn-rotate cw" type="button">💡 HINT (Next Step)</button>
+        </div>
         <div class="hint-timer-wrap">
           <span class="hint-timer-label">Hint Timer:</span>
           <span id="hintTimer" class="hint-timer">05:00</span>
         </div>
       </div>
+      <div id="activeHintBanner" class="status-pill hidden" style="margin-bottom:8px;display:inline-block;"></div>
       <ol id="hintList" class="hint-list">
         <li>Align the screw-pump with the dashed green target line using <strong>Q</strong> or <strong>E</strong> before pumping.</li>
         <li>Hold <strong>D</strong>, <strong>→</strong>, or <strong>Space</strong> to rotate clockwise and lift water upward.</li>

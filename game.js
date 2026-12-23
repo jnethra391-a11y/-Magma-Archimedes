@@ -17,6 +17,8 @@
   const nextLevelInstructionsEl = document.getElementById("nextLevelInstructions");
   const hintTimerEl = document.getElementById("hintTimer");
   const hintListEl = document.getElementById("hintList");
+  const hintBtn = document.getElementById("hintBtn");
+  const activeHintBannerEl = document.getElementById("activeHintBanner");
   const startTitleEl = startOverlay.querySelector("h2");
   const startIntroEl = startOverlay.querySelector(".start-intro");
   const startListEl = startOverlay.querySelector(".instruction-list");
@@ -198,6 +200,8 @@
   let gameStarted = false;
   let hintTimeLeft = 300; // 5 minutes (05:00)
   let highlightTargets = false;
+  let currentHintStep = 0;
+  let hintActive = false;
 
   const keys = new Set();
   const pointer = { down: false, button: 0, x: 0, y: 0 };
@@ -256,6 +260,9 @@
     spawnTimer = 0;
     won = false;
     hintTimeLeft = 300; // Reset 5-minute hint timer on level start/restart
+    currentHintStep = 0;
+    hintActive = false;
+    activeHintBannerEl.classList.add("hidden");
     updateHintTimerUI();
 
     // Update 5-hint box for the current level
@@ -476,6 +483,25 @@
       item.rot += dt * 3;
       if (item.type === "confetti" && item.y > H + 20) item.y = -15;
       if (item.type === "balloon" && item.y < -40) item.y = H + 30;
+    }
+
+    // Auto-advance interactive step-by-step hints when player completes each action
+    if (hintActive && !won && currentHintStep < 4) {
+      const p0 = pumps[0];
+      const aligned = !p0 || Math.abs(p0.angleOffset - p0.targetOffset) <= 0.05;
+      const rotatingCW = pumps.some((p) => p.dir === 1);
+      const rotatingCCW = pumps.some((p) => p.dir === -1);
+      const hasDelivered = deliveredCount > 0;
+
+      if (currentHintStep === 0 && aligned && (currentLevelIdx !== 0 || p0)) {
+        advanceHintStep();
+      } else if (currentHintStep === 1 && rotatingCW) {
+        advanceHintStep();
+      } else if (currentHintStep === 2 && (hasDelivered || rotatingCCW)) {
+        advanceHintStep();
+      } else if (currentHintStep === 3 && deliveredCount >= 3) {
+        advanceHintStep();
+      }
     }
 
     for (let i = parcels.length - 1; i >= 0; i--) {
@@ -1126,6 +1152,56 @@
     ctx.restore();
   }
 
+  function advanceHintStep() {
+    if (currentHintStep < 4) {
+      currentHintStep += 1;
+      showCurrentHint();
+    }
+  }
+
+  function showCurrentHint() {
+    const hints = levelHints[currentLevelIdx] || levelHints[0];
+    const text = hints[currentHintStep] || hints[0];
+    activeHintBannerEl.innerHTML = `Step ${currentHintStep + 1}/5: ${text}`;
+    activeHintBannerEl.classList.remove("hidden");
+  }
+
+  function drawGuidedHintOverlay() {
+    if (!hintActive || won) return;
+    let targetX = W / 2;
+    let targetY = H / 2;
+
+    if (currentHintStep <= 1 && pumps[0]) {
+      targetX = (pumps[0].x1 + pumps[0].x2) / 2;
+      targetY = (pumps[0].y1 + pumps[0].y2) / 2;
+    } else if (currentHintStep === 2 && pumps[1]) {
+      targetX = (pumps[1].x1 + pumps[1].x2) / 2;
+      targetY = (pumps[1].y1 + pumps[1].y2) / 2;
+    } else if (cisterns[0]) {
+      targetX = cisterns[0].x + cisterns[0].w / 2;
+      targetY = cisterns[0].y + cisterns[0].h / 2;
+    }
+
+    const pulse = 28 + Math.sin(time * 6) * 8;
+    ctx.save();
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(targetX, targetY, pulse, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Animated pointing arrow above target
+    const arrowY = targetY - pulse - 14 + Math.sin(time * 6) * 5;
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath();
+    ctx.moveTo(targetX, arrowY + 12);
+    ctx.lineTo(targetX - 9, arrowY);
+    ctx.lineTo(targetX + 9, arrowY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawCelebration() {
     for (const item of celebrationItems) {
       ctx.save();
@@ -1160,6 +1236,7 @@
     drawParticles();
     drawDriftingFog();
     drawPressureCycle();
+    drawGuidedHintOverlay();
     drawCelebration();
 
     const lvl = levels[currentLevelIdx];
@@ -1264,6 +1341,11 @@
   highlightBtn.addEventListener("click", () => {
     highlightTargets = !highlightTargets;
     highlightBtn.classList.toggle("active", highlightTargets);
+  });
+
+  hintBtn.addEventListener("click", () => {
+    hintActive = true;
+    showCurrentHint();
   });
 
   startGameBtn.addEventListener("click", () => {
