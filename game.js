@@ -121,8 +121,8 @@
       spring: { x: 82, y: 426 },
       ledges: [
         { x: 35, y: 502, w: 195, h: 76 },   // Lower spring basin
+        { x: 195, y: 360, w: 145, h: 44 },  // Left channel terrace -> Target A
         { x: 340, y: 360, w: 230, h: 44 },  // Central splitter terrace
-        { x: 80, y: 220, w: 240, h: 42 },   // Left upper channel -> Target A
         { x: 690, y: 220, w: 260, h: 42 }   // Right upper channel -> Target B
       ],
       obstacles: [],
@@ -131,11 +131,11 @@
         { id: 2, x1: 525, y1: 348, x2: 715, y2: 196, radius: 22 }  // Right channel lift (CW)
       ],
       cisterns: [
-        { x: 110, y: 140, w: 86, h: 80, maxWater: 12, label: "A" },
+        { x: 220, y: 280, w: 90, h: 80, maxWater: 12, label: "A", glow: true },
         { x: 830, y: 140, w: 86, h: 80, maxWater: 12, label: "B" }
       ],
       splitChannels: [
-        { x1: 365, y1: 340, x2: 280, y2: 205, label: "← TO TARGET A (Hold A / ←)", color: "#fbbf24" },
+        { x1: 365, y1: 340, x2: 270, y2: 310, label: "← TO TARGET A (Hold A / ←)", color: "#fbbf24" },
         { x1: 545, y1: 340, x2: 690, y2: 205, label: "→ TO TARGET B (Hold D / →)", color: "#38bdf8" }
       ]
     },
@@ -613,8 +613,8 @@
           parcel.vx *= 0.96;
           // Level 4 split-pathway routing on central splitter terrace
           if (currentLevelIdx === 3 && ledge.x === 340 && pumps[0] && pumps[0].dir === -1) {
-            parcel.vx = -110;
-            parcel.vy = -210;
+            parcel.vx = -115;
+            parcel.vy = -45;
           } else if (parcel.vx < 44) {
             parcel.vx += 52 * dt;
           }
@@ -1026,8 +1026,8 @@
         ctx.fillRect(c.x + 4, wy, c.w - 8, waterH);
       }
 
-      ctx.strokeStyle = fillRatio >= 1 ? "#fbbf24" : "#38bdf8";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = fillRatio >= 1 ? "#fbbf24" : c.glow ? "#fde047" : "#38bdf8";
+      ctx.lineWidth = c.glow ? 4 : 3;
       ctx.strokeRect(c.x, c.y, c.w, c.h);
 
       ctx.fillStyle = "#fbbf24";
