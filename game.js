@@ -159,6 +159,13 @@
       "Remember the upper cisterns sit on the far-right terrace—keep pumping steadily.",
       "Once <strong>Target A</strong> is full, water automatically overflows into <strong>Target B</strong>.",
       "Use clockwise rotation (<strong>D / → / Space</strong>) to lift water through both pumps."
+    ],
+    [
+      "Use <strong>Clockwise (D / → / Space)</strong> to lift water to the central splitter and right toward <strong>TARGET B</strong>.",
+      "Hold <strong>Anticlockwise (A / ←)</strong> when water reaches the splitter to route it left to <strong>TARGET A</strong>.",
+      "Follow the dashed directional arrows showing each channel's path.",
+      "Align pumps smoothly and alternate directions to distribute water evenly between both cisterns.",
+      "Fill both <strong>TARGET A</strong> (12) and <strong>TARGET B</strong> (12) to complete Level 4!"
     ]
   ];
 
@@ -269,6 +276,18 @@
         "<li><strong>4. Fill Both Cisterns:</strong> Deliver 14 parcels to Target A and 14 to Target B!</li>"
       ].join("");
       startGameBtn.textContent = "Start Level 3";
+      startOverlay.classList.remove("hidden");
+    } else if (currentLevelIdx === 3) {
+      gameStarted = false;
+      startTitleEl.textContent = "Level 4: Split Water Pathways";
+      startIntroEl.textContent = "Select the right or left water channel using pump rotation to fill both cisterns.";
+      startListEl.innerHTML = [
+        "<li><strong>1. Lift to Splitter:</strong> Hold <strong>D / → / Space</strong> to lift water to the central splitter terrace.</li>",
+        "<li><strong>2. Right Channel (Target B):</strong> Keep rotating <strong>Clockwise (D / →)</strong> to send water up to Target B.</li>",
+        "<li><strong>3. Left Channel (Target A):</strong> Hold <strong>Anticlockwise (A / ←)</strong> on the splitter to route water to Target A.</li>",
+        "<li><strong>4. Fill Both Cisterns:</strong> Deliver 12 parcels to Target A and 12 to Target B!</li>"
+      ].join("");
+      startGameBtn.textContent = "Start Level 4";
       startOverlay.classList.remove("hidden");
     }
 
