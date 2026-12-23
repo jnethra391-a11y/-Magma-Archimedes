@@ -24,6 +24,7 @@
   const cwBtn = document.getElementById("cwBtn");
   const alignUpBtn = document.getElementById("alignUpBtn");
   const alignDownBtn = document.getElementById("alignDownBtn");
+  const highlightBtn = document.getElementById("highlightBtn");
 
   const W = canvas.width;
   const H = canvas.height;
@@ -78,8 +79,7 @@
       ],
       obstacles: [
         { x: 275, y: 455, w: 48, h: 120 },
-        { x: 640, y: 320, w: 48, h: 255 },
-        { x: 885, y: 125, w: 26, h: 42 }
+        { x: 640, y: 320, w: 48, h: 255 }
       ],
       pumps: [
         { id: 1, x1: 205, y1: 490, x2: 400, y2: 346, radius: 22 },
@@ -182,6 +182,7 @@
   let won = false;
   let gameStarted = false;
   let hintTimeLeft = 300; // 5 minutes (05:00)
+  let highlightTargets = false;
 
   const keys = new Set();
   const pointer = { down: false, button: 0, x: 0, y: 0 };
@@ -917,14 +918,14 @@
     const lvl = levels[currentLevelIdx];
     if (!lvl.hasFog) return;
 
-    // Gradually cycle fog density over time (0.15 to 0.88)
-    const fogCycle = (Math.sin(time * 0.35 - 1.0) + 1) * 0.5;
-    const fogAlpha = 0.12 + fogCycle * 0.76;
+    // Gentle fog cycle (0.08 to 0.58) so Level 3 stays enjoyable & readable
+    const fogCycle = (Math.sin(time * 0.22 - 1.0) + 1) * 0.5;
+    const fogAlpha = 0.08 + fogCycle * 0.50;
 
     // Drifting fog clouds over the distant upper-right target area
     for (let i = 0; i < 5; i++) {
-      const cx = 740 + ((time * 22 + i * 75) % 340);
-      const cy = 120 + Math.sin(time * 0.8 + i) * 28 + (i % 2) * 35;
+      const cx = 740 + ((time * 16 + i * 75) % 340);
+      const cy = 120 + Math.sin(time * 0.6 + i) * 24 + (i % 2) * 35;
       const grad = ctx.createRadialGradient(cx, cy, 20, cx, cy, 130);
       grad.addColorStop(0, `rgba(148, 163, 184, ${fogAlpha * 0.65})`);
       grad.addColorStop(1, "rgba(148, 163, 184, 0)");
@@ -932,6 +933,18 @@
       ctx.beginPath();
       ctx.arc(cx, cy, 130, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // Optional target highlighting through the fog
+    if (highlightTargets) {
+      const pulse = 0.6 + Math.sin(time * 6) * 0.35;
+      ctx.save();
+      ctx.strokeStyle = `rgba(251, 191, 36, ${pulse})`;
+      ctx.lineWidth = 3;
+      for (const c of cisterns) {
+        ctx.strokeRect(c.x - 4, c.y - 4, c.w + 8, c.h + 8);
+      }
+      ctx.restore();
     }
 
     // Warning indicator before targets become difficult to see
@@ -994,6 +1007,12 @@
   }
 
   window.addEventListener("keydown", (e) => {
+    if (e.code === "KeyH") {
+      e.preventDefault();
+      highlightTargets = !highlightTargets;
+      highlightBtn.classList.toggle("active", highlightTargets);
+      return;
+    }
     if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE"].includes(e.code)) {
       e.preventDefault();
       keys.add(e.code);
@@ -1057,6 +1076,11 @@
   bindHoldButton(ccwBtn, "ccw");
   bindHoldButton(alignUpBtn, "alignUp");
   bindHoldButton(alignDownBtn, "alignDown");
+
+  highlightBtn.addEventListener("click", () => {
+    highlightTargets = !highlightTargets;
+    highlightBtn.classList.toggle("active", highlightTargets);
+  });
 
   startGameBtn.addEventListener("click", () => {
     gameStarted = true;
